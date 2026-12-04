@@ -1,0 +1,46 @@
+.folio{width:min(1120px,90%);margin:auto;color:#eef0e9}
+.folio header,.folio footer,.folio-heading,.folio nav{display:flex;align-items:center;justify-content:space-between;gap:1.35rem}
+.folio header{padding:1.4rem 0;border-bottom:1px solid #354036}
+.folio nav a,.folio-source{font-size:1rem;text-decoration:underline;text-underline-offset:.28em}
+.folio nav a:hover,.folio-source:hover,.folio-more a:hover strong{color:var(--green)}
+.folio-intro{display:grid;grid-template-columns:1.25fr .75fr;align-items:center;gap:5%;padding:clamp(3rem,7vw,6rem) 0}
+.folio-location,.folio-project-title small{font:500 .9rem/1.5 var(--mono);color:#b6c5b4}
+.folio h1,.folio h2,.folio h3,.folio p,.folio figure{margin:0}
+.folio h1{font-size:clamp(4rem,9vw,8rem);line-height:.88;letter-spacing:-.075em;margin:1rem 0 1.6rem;font-weight:800}
+.folio h1 span{color:var(--green)}
+.folio-intro p:last-child{max-width:52ch;font-size:1.12rem;color:#c4cdc2}
+.folio-print{position:relative;isolation:isolate;overflow:hidden;background-color:#172017;background-image:radial-gradient(#53624a 1px,transparent 1px);background-size:7px 7px;aspect-ratio:1.25;display:grid;place-items:center;border:1px solid #45523f}
+.folio-print img{position:absolute;width:118%;max-width:none;transform:rotate(8deg);z-index:-1}
+.folio-print b{position:absolute;bottom:.1em;left:.15em;font:italic 800 clamp(3rem,6vw,6rem)/1 var(--sans);letter-spacing:-.09em;color:#eff3df}
+.folio h2{font-size:clamp(1.65rem,3.6vw,3.1rem);letter-spacing:-.05em;line-height:1.1}
+.folio-heading{align-items:baseline;margin:0 0 1.5rem}
+.folio-heading p,.folio figcaption,.folio-more span,.folio footer p{color:#acbaab}
+.folio-project,.folio-more a{border-top:1px solid #394439}
+.folio-project:last-child{border-bottom:1px solid #394439}
+.folio-project h3 button{border:0;background:transparent;color:inherit;width:100%;display:grid;grid-template-columns:clamp(6rem,14vw,11rem) 1fr auto;align-items:center;gap:clamp(1rem,3vw,3rem);padding:1.5rem 0;text-align:left}
+.film-thumb{width:100%;height:auto;aspect-ratio:1.55;object-fit:cover;border:1px solid #384138}
+.folio-project-title{display:grid;gap:.2rem}
+.folio-project-title strong{font-size:clamp(1.5rem,3vw,2.65rem);letter-spacing:-.06em;line-height:1.13}
+.folio-project-title>span{font-size:1rem;font-weight:400;color:#bcc6bb}
+.folio-expand{display:grid;place-items:center;color:var(--green);width:2.5rem;height:2.5rem;border:1px solid #4e614c;border-radius:50%;font:400 1.5rem var(--mono)}
+.film-body{display:grid;grid-template-columns:2fr 1fr;gap:2rem;align-items:center;padding:0 0 2rem}
+.film-body video{width:100%;display:block;border:1px solid #394439}
+.folio figcaption{margin-top:.45rem;font-size:.9rem}
+.folio-primary{display:inline-flex;align-items:center;background:var(--green);padding:.7rem 1.2rem;color:#071006!important;font-weight:700;text-decoration:none!important}
+.film-body p{margin-bottom:1rem}.folio-source{display:inline-block;margin:.7rem}
+.folio-more{padding:4rem 0}.folio-more h2{margin-bottom:1.2rem}
+.folio-more a{padding:1rem 0;display:grid;grid-template-columns:1fr 2fr;gap:1rem}
+.folio footer{border-top:2px solid var(--green);padding:2.5rem 0 4rem}
+.folio footer p{margin-top:.5rem}
+@media(max-width:700px){
+.folio header,.folio-heading,.folio footer{flex-wrap:wrap}.folio header nav{flex-wrap:wrap;gap:1rem}
+.folio-intro{grid-template-columns:1fr;gap:1.7rem}.folio-print{aspect-ratio:3.1}.folio-print img{width:65%;right:0}.folio-print b{font-size:3.8rem}
+.folio-heading{gap:.5rem}.folio-project h3 button{grid-template-columns:1fr auto;gap:.8rem}.film-thumb{display:none}
+.film-body,.folio-more a{grid-template-columns:1fr;gap:.7rem}.folio footer nav{flex-wrap:wrap}
+}
+.cv{max-width:850px}.cv main{padding:3rem 0}.cv h1{font-size:clamp(3.4rem,7vw,6rem)}
+.cv-intro{max-width:63ch;font-size:1.15rem}.cv section{margin-top:3rem}.cv h2{font-size:1.9rem}
+.cv dl{margin:1rem 0}.cv dt{border-top:1px solid #394439;padding-top:1rem;font-size:1.1rem;font-weight:700}
+.cv dd{margin:.3rem 0 1rem;color:#bcc6bb}.cv dd a,.cv footer a{text-decoration:underline;text-underline-offset:.2em}
+.cv footer button{display:flex;gap:.7rem;align-items:center;background:transparent;border:1px solid #677a66;color:inherit;padding:.85rem 1rem}
+@media print{body:has(.cv){background:white;color:black}.cv,.cv dd,.cv .folio-location{color:black}.cv header,.cv footer button{display:none}.cv main,.cv footer{padding:1rem 0}.cv section{margin-top:1.2rem}.cv h1{font-size:3rem}.cv dt{break-after:avoid}}
