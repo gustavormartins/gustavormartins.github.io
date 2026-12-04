@@ -44,3 +44,13 @@
 .cv dd{margin:.3rem 0 1rem;color:#bcc6bb}.cv dd a,.cv footer a{text-decoration:underline;text-underline-offset:.2em}
 .cv footer button{display:flex;gap:.7rem;align-items:center;background:transparent;border:1px solid #677a66;color:inherit;padding:.85rem 1rem}
 @media print{body:has(.cv){background:white;color:black}.cv,.cv dd,.cv .folio-location{color:black}.cv header,.cv footer button{display:none}.cv main,.cv footer{padding:1rem 0}.cv section{margin-top:1.2rem}.cv h1{font-size:3rem}.cv dt{break-after:avoid}}
+.showcase{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center;gap:clamp(1.4rem,4vw,4rem);padding:clamp(1.5rem,4vw,3.3rem) 0;border-top:1px solid #394439}
+.showcase video{width:100%;display:block;aspect-ratio:55/36;background:#101510;border:1px solid #344234;border-radius:8px}
+.showcase-copy small{font:.9rem var(--mono);color:#a5c49f}
+.showcase-copy h3{font-size:clamp(2rem,3.8vw,3.4rem);letter-spacing:-.06em;line-height:1.1;margin:.55rem 0}
+.showcase-copy p{color:#c1cbc0;margin-bottom:1.25rem}
+.showcase-copy button,.showcase-notes a{background:transparent;border:0;color:inherit;text-decoration:underline;text-underline-offset:.25em;padding:.7rem}
+.showcase.enlarged{grid-template-columns:1fr;gap:1.2rem}.showcase-notes{max-width:65ch}.showcase-notes a{display:inline-block;padding-left:0}
+@media(max-width:700px){.showcase{grid-template-columns:1fr}.showcase-copy button{min-height:44px}}
+@keyframes folio-arrival{from{opacity:.45;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){.showcase{animation:folio-arrival linear both;animation-timeline:view();animation-range:entry 0% entry 65%}}}

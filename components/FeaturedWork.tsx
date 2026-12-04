@@ -11,16 +11,12 @@ export function FeaturedWork() {
   const [open, setOpen] = useState<string | null>(null);
   return <div className="folio-projects">{projects.map(p => {
     const expanded = open === p.id;
-    return <article key={p.id} id={p.id === 'opslens' ? 'python-lab' : 'blohshblast'} className="folio-project">
-      <h3><button type="button" aria-expanded={expanded} aria-controls={'panel-' + p.id} onClick={() => setOpen(expanded ? null : p.id)}>
-        <img className="film-thumb" src={'/filmes/' + p.id + '.webp'} alt="" width="160" height="104"/>
-        <span className="folio-project-title"><small>{p.tools}</small><strong>{p.name}</strong><span>{p.summary}</span></span>
-        <span className="folio-expand" aria-hidden="true">{expanded ? '−' : '+'}</span>
-      </button></h3>
-      <div id={'panel-' + p.id} hidden={!expanded}>{expanded && <div className="film-body">
-        <figure><video controls playsInline preload="metadata" poster={'/filmes/' + p.id + '.webp'} aria-label={'Demonstração de ' + p.name} src={'/filmes/' + p.id + '.mp4'}/><figcaption>{p.caption}</figcaption></figure>
-        <div><p>{p.detail}</p><a className="folio-primary" href={p.demo}>{p.action}</a><a className="folio-source" href={'https://github.com/gustavormartins/' + p.repo}>Ver código</a></div>
-      </div>}</div>
+    return <article key={p.id} id={p.id === 'opslens' ? 'python-lab' : 'blohshblast'} className={'showcase' + (expanded ? ' enlarged' : '')}>
+      <div className="showcase-copy"><small>{p.tools}</small><h3>{p.name}</h3><p>{p.summary}</p>
+      <a className="folio-primary" href={p.demo}>{p.action}</a>
+      <button type="button" aria-expanded={expanded} aria-controls={'notes-'+p.id} onClick={()=>setOpen(expanded ? null : p.id)}>{expanded ? 'Recolher projeto' : 'Ampliar projeto'}</button></div>
+      <video controls playsInline preload="metadata" poster={'/filmes/'+p.id+'.webp'} src={'/filmes/'+p.id+'.mp4'} aria-label={'Demonstração de '+p.name}/>
+      <div className="showcase-notes" id={'notes-'+p.id} hidden={!expanded}><p>{p.detail}</p><a href={'https://github.com/gustavormartins/'+p.repo}>Ver código no GitHub</a></div>
     </article>;
   })}</div>;
 }

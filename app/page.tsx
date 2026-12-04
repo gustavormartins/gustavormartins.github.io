@@ -10,7 +10,7 @@ export default function Portfolio() {
       <section className="folio-intro"><div><p className="folio-location">Cataguases, MG</p><h1>Gustavo<br/>Martins<span>_</span></h1><p>Sou formado em Análise e Desenvolvimento de Sistemas. Na Energisa, trabalho com processos e indicadores. Fora de lá, escrevo APIs em Python, faço jogos para a web e mexo no Linux.</p></div>
         <div className="folio-print" aria-hidden="true"><img src="/assets/blohsh-logo.png" alt=""/><b>blohsh</b></div>
       </section>
-      <section id="trabalhos"><div className="folio-heading"><h2>Projetos em destaque</h2><p>Abra um projeto para ver a demonstração.</p></div><FeaturedWork/></section>
+      <section id="trabalhos"><div className="folio-heading"><h2>Projetos em destaque</h2></div><FeaturedWork/></section>
       <section className="folio-more"><h2>Também no GitHub</h2>
         <a href="https://github.com/gustavormartins/salinha-linux-compat-kit"><strong>Salinha Linux Compat Kit</strong><span>Scripts Bash para investigar por que um AppImage não abre no KDE.</span></a>
         <a href="https://github.com/gustavormartins/Replica-audio-player"><strong>Replica Audio Player</strong><span>Projeto inicial em Rust com checagens de código no CI. A reprodução de áudio está planejada.</span></a>
