@@ -1,4 +1,4 @@
-const CACHE_NAME = 'blohsh-blast-portfolio-v1';
+const CACHE_NAME = 'blohsh-blast-portfolio-v2';
 const APP_SHELL = [
   './',
   './index.html',
