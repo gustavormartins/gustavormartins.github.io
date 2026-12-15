@@ -7,6 +7,7 @@ on:
       - 'app/**'
       - 'components/**'
       - 'public/jogar/blohshblast/**'
+      - 'public/assets/blohsh-logo-transparente.webm'
       - 'scripts/test_blohshblast_demo.mjs'
       - 'package.json'
       - 'tsconfig.json'

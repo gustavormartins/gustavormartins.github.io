@@ -1,17 +1,27 @@
 import { chromium } from 'playwright-core';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 const origin='http://127.0.0.1:4173';
 const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 await mkdir('snapshots-next',{recursive:true});
+const logoPath='out/assets/blohsh-logo-transparente.webm';
+const logoPresent=existsSync(logoPath);
+if(logoPresent){
+ const content=await readFile(logoPath);
+ assert.equal(createHash('sha256').update(content).digest('hex'),'0ed9e80b75196eafa0904002e934be83478214ad174dced452e3d02dfa67e012','original transparent logo checksum');
+}else console.warn('RELEASE BLOCKER: original transparent WebM is not yet committed.');
+
 try {
  const gpu=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
  const gp=await gpu.newPage();const gpuErrors=[];gp.on('pageerror',e=>gpuErrors.push(e.message));
  await gp.goto(origin);await gp.locator('.liquid-site[data-hydrated="true"]').waitFor();await gp.locator('.liquid-gl.ready[data-rendered="true"]').waitFor({timeout:15000});
  await gp.waitForFunction(()=>Number(document.querySelector('.liquid-gl')?.dataset.frames)>=30,{},{timeout:15000});
+ if(logoPresent){await gp.locator('.liquid-logo video').waitFor();await gp.waitForFunction(()=>{const v=document.querySelector('.liquid-logo video');return v?.videoWidth===720&&v.videoHeight===720&&v.currentTime>0&&!v.paused},{},{timeout:15000});}
  await gp.screenshot({path:'snapshots-next/liquid-webgl.png',animations:'disabled'});
- await gp.getByRole('button',{name:'Pausar animação'}).click();await gp.locator('.liquid-gl.ready').waitFor({state:'hidden'});
- await gp.getByRole('button',{name:'Reproduzir animação'}).click();await gp.locator('.liquid-gl.ready[data-rendered="true"]').waitFor();
+ await gp.getByRole('button',{name:'Pausar animação'}).click();await gp.locator('.liquid-gl.ready').waitFor({state:'hidden'});if(logoPresent)await gp.waitForFunction(()=>document.querySelector('.liquid-logo video')?.paused===true);
+ await gp.getByRole('button',{name:'Reproduzir animação'}).click();await gp.locator('.liquid-gl.ready[data-rendered="true"]').waitFor();if(logoPresent)await gp.waitForFunction(()=>document.querySelector('.liquid-logo video')?.paused===false);
  assert.equal(gpuErrors.length,0,gpuErrors.join('; '));await gpu.close();
  const fallback=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'no-preference'});
  await fallback.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){if(type==='webgl'||type==='webgl2')return null;return original.call(this,type,...args)}});
@@ -36,7 +46,7 @@ try {
   await page.reload();await page.locator('.liquid-site[data-hydrated="true"]').waitFor();assert.equal(await page.locator('html').getAttribute('lang'),'pt-BR');
   for(const route of ['/cases/','/recrutador/','/jogar/','/opslens/']){const r=await page.goto(origin+route);assert(r?.ok(),route);assert(await page.locator('main').isVisible(),route);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),route+' overflow');}
   await page.goto(origin+'/recrutador/?lang=en');await page.getByRole('heading',{name:'Experience and education'}).waitFor();assert.equal(await page.locator('html').getAttribute('lang'),'en-US');await page.getByRole('button',{name:'PT-BR'}).click();await page.getByRole('heading',{name:'Experiência e formação'}).waitFor();assert.equal(await page.locator('html').getAttribute('lang'),'pt-BR');assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'recruiter overflow');assert.equal(errors.length,0,errors.join('; '));
-  for(const [route,heading] of [['/cases/','Code with'],['/opslens/','OpsLens.'],['/jogar/','BlohshBlast.']]){const r=await page.goto(origin+route+'?lang=en');assert(r?.ok(),route);await page.waitForFunction(()=>document.documentElement.lang==='en-US');assert((await page.locator('main h1').innerText()).replace(/\s+/g,'').includes(heading.replace(/\s+/g,'')),route+' English heading');assert(await page.getByRole('button',{name:'EN-US'}).first().isVisible());assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),route+' English overflow');await page.getByRole('button',{name:'PT-BR'}).first().click();await page.waitForFunction(()=>document.documentElement.lang==='pt-BR');}
+  for(const [route,heading] of [['/cases/','Code with'],['/opslens/','OpsLens.'],['/jogar/','BlohshBlast.']]){const r=await page.goto(origin+route+'?lang=en');assert(r?.ok(),route);await page.waitForFunction(()=>document.documentElement.lang==='en-US');assert((await page.locator('main h1').innerText()).replace(/\s+/g,'').includes(heading.replace(/\s+/g,'')),route+' English heading');assert(await page.getByRole('button',{name:'EN-US'}).first().isVisible());assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),route+' English overflow');await page.screenshot({path:'snapshots-next/en-'+route.replaceAll('/','')+'-'+width+'.png',fullPage:true,animations:'disabled'});await page.getByRole('button',{name:'PT-BR'}).first().click();await page.waitForFunction(()=>document.documentElement.lang==='pt-BR');}
   await page.goto(origin+'/opslens/?lang=en');await page.getByRole('button',{name:'Send: Normal operation'}).waitFor();
   await page.goto(origin+'/jogar/?lang=en');await page.getByRole('button',{name:/START DEMO/}).click();await page.locator('.playable-frame').waitFor();assert((await page.locator('.playable-frame').getAttribute('src'))?.includes('index-en.html'));const frame=page.frameLocator('.playable-frame');await frame.locator('html[lang="en-US"]').waitFor();await frame.locator('.phase3-menu-card').waitFor({timeout:15000});assert((await frame.locator('.phase3-menu-card').innerText()).includes('GAME MODES')||(await frame.locator('.phase3-menu-card').innerText()).includes('Choose your mode'));assert.equal(errors.length,0,errors.join('; '));
   await context.close();

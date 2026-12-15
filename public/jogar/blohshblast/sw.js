@@ -86,7 +86,7 @@ self.addEventListener('fetch', event => {
           if (response.ok) return response;
           throw new Error('Navigation failed with ' + response.status);
         })
-        .catch(() => caches.match('./index.html'))
+        .catch(() => caches.match(url.pathname.endsWith('/index-en.html') ? './index-en.html' : './index.html'))
     );
     return;
   }

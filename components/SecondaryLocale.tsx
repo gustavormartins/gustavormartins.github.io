@@ -1,4 +1,5 @@
 'use client';
+import './secondary-locale.css';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 type Lang='pt'|'en';
 const LocaleContext=createContext<{lang:Lang;change:(lang:Lang)=>void}>({lang:'pt',change:()=>{}});
