@@ -23,13 +23,13 @@ try {
   assert.equal(await page.locator('.liquid-project-row').count(),6);
   assert.equal(await page.locator('.liquid-gl.ready').count(),0);
   if(width<900){await page.getByRole('button',{name:/Menu/}).click();assert(await page.locator('#liquid-menu').isVisible());await page.locator('#liquid-menu a[href="#trabalhos"]').click();assert.equal(await page.locator('#liquid-menu').count(),0);}
-  await page.locator('#trabalhos').scrollIntoViewIfNeeded();await page.waitForFunction(()=>document.querySelector('.liquid-header')?.getAttribute('data-tone')==='light');
+  await page.evaluate(()=>window.scrollTo(0,document.getElementById("trabalhos").offsetTop+10));await page.waitForFunction(()=>document.querySelector('.liquid-header')?.getAttribute('data-tone')==='light');
   const rows=page.locator('.liquid-project-row');
   for(let i=0;i<6;i++){await rows.nth(i).click();await page.waitForTimeout(60);assert.equal(await rows.nth(i).getAttribute('aria-pressed'),'true');}
   await rows.nth(1).click();await page.getByRole('button',{name:'EN-US'}).click();assert.equal(await page.locator('html').getAttribute('lang'),'en-US');assert.equal(await rows.nth(1).getAttribute('aria-pressed'),'true');
   await page.getByRole('button',{name:'PT-BR'}).click();assert.equal(await page.locator('html').getAttribute('lang'),'pt-BR');
   await page.locator('.liquid-film-button').click();await page.locator('.liquid-media video').waitFor();
-  assert(await page.locator('.liquid-links a[href="/opslens/"]').count());
+  assert(await page.locator('.liquid-links a[href="/opslens/?lang=pt"]').count());
   await page.screenshot({path:'snapshots-next/liquid-'+width+'.png',fullPage:true,animations:'disabled'});
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow');
   assert.equal(errors.length,0,errors.join('; '));
