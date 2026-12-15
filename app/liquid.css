@@ -32,3 +32,8 @@
 .liquid-hero-bottom button:disabled{opacity:.5;cursor:default}
 @media(max-width:480px){.liquid-header{min-height:62px}.liquid-work,.liquid-detail,.liquid-about,.liquid-footer{scroll-margin-top:62px}}
 @media(prefers-reduced-motion:reduce){html:has(.liquid-site){scroll-behavior:auto}.liquid-header{transition:none}}
+
+/* Fixed header owns the anchor offset; avoid double scroll padding. */
+html:has(.liquid-site){scroll-padding-top:0}
+.liquid-site #inicio{scroll-margin-top:0}
+.liquid-site .liquid-menu-button:focus-visible{outline-offset:3px}

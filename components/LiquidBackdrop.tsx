@@ -25,21 +25,21 @@ void main(){
 export function LiquidBackdrop({paused}:{paused:boolean}){
  const ref=useRef<HTMLCanvasElement>(null);const [ready,setReady]=useState(false);
  useEffect(()=>{if(paused){setReady(false);return}const canvas=ref.current;if(!canvas)return;
- const gl=canvas.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});if(!gl)return;
+ const gl=canvas.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});if(!gl||gl.isContextLost())return;
  function shader(type:number,src:string){const s=gl!.createShader(type);if(!s)return null;gl!.shaderSource(s,src);gl!.compileShader(s);if(!gl!.getShaderParameter(s,gl!.COMPILE_STATUS)){gl!.deleteShader(s);return null}return s}
  const v=shader(gl.VERTEX_SHADER,vertex),f=shader(gl.FRAGMENT_SHADER,fragment);if(!v||!f){if(v)gl.deleteShader(v);if(f)gl.deleteShader(f);return}
  const program=gl.createProgram();if(!program){gl.deleteShader(v);gl.deleteShader(f);return}
  gl.attachShader(program,v);gl.attachShader(program,f);gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS)){gl.deleteProgram(program);gl.deleteShader(v);gl.deleteShader(f);return}
- gl.useProgram(program);const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+ gl.useProgram(program);const buffer=gl.createBuffer();if(!buffer){gl.deleteProgram(program);gl.deleteShader(v);gl.deleteShader(f);return}gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
  const position=gl.getAttribLocation(program,'position');gl.enableVertexAttribArray(position);gl.vertexAttribPointer(position,2,gl.FLOAT,false,0,0);
  const res=gl.getUniformLocation(program,'resolution'),pointer=gl.getUniformLocation(program,'pointer'),time=gl.getUniformLocation(program,'time');
  let x=.5,y=.5,raf=0,visible=true,lost=false,frames=0;const start=performance.now();
  const move=(e:PointerEvent)=>{x=e.clientX/innerWidth;y=1-e.clientY/innerHeight};
  const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting});observer.observe(canvas);
  const resize=()=>{const ratio=Math.min(devicePixelRatio,1.4);canvas.width=Math.max(1,Math.round(canvas.clientWidth*ratio));canvas.height=Math.max(1,Math.round(canvas.clientHeight*ratio));gl.viewport(0,0,canvas.width,canvas.height)};
- const onLost=(e:Event)=>{e.preventDefault();lost=true;setReady(false);cancelAnimationFrame(raf)};
- const render=(now:number)=>{if(lost)return;if(visible&&!document.hidden){gl.uniform2f(res,canvas.width,canvas.height);gl.uniform2f(pointer,x,y);gl.uniform1f(time,(now-start)/1000);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);if(++frames===1){canvas.dataset.rendered='true';}if(frames%30===0){canvas.dataset.frames=String(frames)}}raf=requestAnimationFrame(render)};
- resize();window.addEventListener('resize',resize);window.addEventListener('pointermove',move,{passive:true});canvas.addEventListener('webglcontextlost',onLost);setReady(true);raf=requestAnimationFrame(render);
+ const onLost=(e:Event)=>{e.preventDefault();lost=true;delete canvas.dataset.rendered;delete canvas.dataset.frames;setReady(false);cancelAnimationFrame(raf)};
+ const render=(now:number)=>{if(lost)return;if(visible&&!document.hidden){gl.uniform2f(res,canvas.width,canvas.height);gl.uniform2f(pointer,x,y);gl.uniform1f(time,(now-start)/1000);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);if(++frames===1){if(gl.getError()!==gl.NO_ERROR){lost=true;setReady(false);return}canvas.dataset.rendered='true';setReady(true);}if(frames%30===0){canvas.dataset.frames=String(frames)}}raf=requestAnimationFrame(render)};
+ resize();window.addEventListener('resize',resize);window.addEventListener('pointermove',move,{passive:true});canvas.addEventListener('webglcontextlost',onLost);raf=requestAnimationFrame(render);
  return()=>{delete canvas.dataset.rendered;delete canvas.dataset.frames;cancelAnimationFrame(raf);observer.disconnect();window.removeEventListener('resize',resize);window.removeEventListener('pointermove',move);canvas.removeEventListener('webglcontextlost',onLost);gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.deleteShader(v);gl.deleteShader(f)};
  },[paused]);
  return <div className="liquid-backdrop" aria-hidden="true"><canvas ref={ref} className={ready?'liquid-gl ready':'liquid-gl'}/></div>

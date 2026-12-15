@@ -20,8 +20,8 @@ export default function RecruiterProfile(){
  <p className="cv-intro">{c.intro}</p>
  <section><h2>{c.experience}</h2><dl><dt>Grupo Energisa · GPAN</dt><dd>{c.energisa}</dd><dt>{c.degree}</dt><dd>{c.education}</dd><dt>{c.senai}</dt><dd>{c.training}</dd></dl></section>
  <section id="evidencias"><h2>{c.skills}</h2><dl>
- <dt>Python e FastAPI</dt><dd>{c.ops} <a href={'/opslens/?lang='+lang}>{c.opsLink}</a></dd>
- <dt>Linux e Bash</dt><dd>{c.linux} <a href="https://github.com/gustavormartins/salinha-linux-compat-kit">{c.linuxLink}</a></dd>
+ <dt>{lang==='en'?'Python and FastAPI':'Python e FastAPI'}</dt><dd>{c.ops} <a href={'/opslens/?lang='+lang}>{c.opsLink}</a></dd>
+ <dt>{lang==='en'?'Linux and Bash':'Linux e Bash'}</dt><dd>{c.linux} <a href="https://github.com/gustavormartins/salinha-linux-compat-kit">{c.linuxLink}</a></dd>
  <dt>JavaScript</dt><dd>{c.blast} <a href={'/jogar/?lang='+lang}>{c.blastLink}</a></dd></dl></section></main>
  <footer><div><h2>{c.contact}</h2><a href="mailto:gustavoromaom178@hotmail.com">gustavoromaom178@hotmail.com</a></div><PrintProfileButton label={c.print}/></footer></div>
 }

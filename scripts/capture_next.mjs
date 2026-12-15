@@ -7,7 +7,7 @@ await mkdir('snapshots-next',{recursive:true});
 try {
  const gpu=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
  const gp=await gpu.newPage();const gpuErrors=[];gp.on('pageerror',e=>gpuErrors.push(e.message));
- await gp.goto(origin);await gp.locator('.liquid-gl.ready[data-rendered="true"]').waitFor({timeout:15000});
+ await gp.goto(origin);await gp.locator('.liquid-site[data-hydrated="true"]').waitFor();await gp.locator('.liquid-gl.ready[data-rendered="true"]').waitFor({timeout:15000});
  await gp.waitForFunction(()=>Number(document.querySelector('.liquid-gl')?.dataset.frames)>=30,{},{timeout:15000});
  await gp.screenshot({path:'snapshots-next/liquid-webgl.png',animations:'disabled'});
  await gp.getByRole('button',{name:'Pausar animação'}).click();await gp.locator('.liquid-gl.ready').waitFor({state:'hidden'});
@@ -15,17 +15,17 @@ try {
  assert.equal(gpuErrors.length,0,gpuErrors.join('; '));await gpu.close();
  const fallback=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'no-preference'});
  await fallback.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){if(type==='webgl'||type==='webgl2')return null;return original.call(this,type,...args)}});
- const fp=await fallback.newPage();await fp.goto(origin);await fp.locator('.liquid-hero h1').waitFor();assert.equal(await fp.locator('.liquid-gl.ready').count(),0);await fp.screenshot({path:'snapshots-next/liquid-fallback.png'});await fallback.close();
+ const fp=await fallback.newPage();await fp.goto(origin);await fp.locator('.liquid-site[data-hydrated="true"]').waitFor();await fp.locator('.liquid-hero h1').waitFor();assert.equal(await fp.locator('.liquid-gl.ready').count(),0);await fp.screenshot({path:'snapshots-next/liquid-fallback.png'});await fallback.close();
  for(const width of [1440,390,320]){
   const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});
   const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  const res=await page.goto(origin);assert(res?.ok());await page.locator('.liquid-project-row').first().waitFor();
+  const res=await page.goto(origin);assert(res?.ok());await page.locator('.liquid-site[data-hydrated="true"]').waitFor();await page.locator('.liquid-project-row').first().waitFor();
   assert.equal(await page.locator('.liquid-project-row').count(),6);
-  assert.equal(await page.locator('.liquid-gl.ready').count(),0);
+  assert.equal(await page.locator('.liquid-gl.ready').count(),0);assert(await page.getByRole('button',{name:'Reproduzir animação'}).isDisabled());
   if(width<900){await page.getByRole('button',{name:/Menu/}).click();assert(await page.locator('#liquid-menu').isVisible());await page.locator('#liquid-menu a[href="#trabalhos"]').click();assert.equal(await page.locator('#liquid-menu').count(),0);}
   await page.evaluate(()=>window.scrollTo(0,document.getElementById("trabalhos").offsetTop+10));await page.waitForFunction(()=>document.querySelector('.liquid-header')?.getAttribute('data-tone')==='light');
   const rows=page.locator('.liquid-project-row');
-  for(let i=0;i<6;i++){await rows.nth(i).click();await page.waitForTimeout(60);assert.equal(await rows.nth(i).getAttribute('aria-pressed'),'true');}
+  for(let i=0;i<6;i++){await rows.nth(i).click();await page.waitForTimeout(60);assert.equal(await rows.nth(i).getAttribute('aria-pressed'),'true');assert.equal(await page.locator('.liquid-header').evaluate(el=>getComputedStyle(el).position),'fixed');assert.equal(await page.locator('.liquid-header').getAttribute('data-tone'),'light');assert.equal(await page.locator('.liquid-header').evaluate(el=>getComputedStyle(el).backgroundColor),await page.locator('.liquid-work').evaluate(el=>getComputedStyle(el).backgroundColor));}
   await rows.nth(1).click();await page.getByRole('button',{name:'EN-US'}).click();assert.equal(await page.locator('html').getAttribute('lang'),'en-US');assert.equal(await rows.nth(1).getAttribute('aria-pressed'),'true');
   await page.getByRole('button',{name:'PT-BR'}).click();assert.equal(await page.locator('html').getAttribute('lang'),'pt-BR');
   await page.locator('.liquid-film-button').click();await page.locator('.liquid-media video').waitFor();
@@ -33,9 +33,9 @@ try {
   await page.screenshot({path:'snapshots-next/liquid-'+width+'.png',fullPage:true,animations:'disabled'});
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow');
   assert.equal(errors.length,0,errors.join('; '));
-  await page.reload();assert.equal(await page.locator('html').getAttribute('lang'),'pt-BR');
+  await page.reload();await page.locator('.liquid-site[data-hydrated="true"]').waitFor();assert.equal(await page.locator('html').getAttribute('lang'),'pt-BR');
   for(const route of ['/cases/','/recrutador/','/jogar/','/opslens/']){const r=await page.goto(origin+route);assert(r?.ok(),route);assert(await page.locator('main').isVisible(),route);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),route+' overflow');}
-  await page.goto(origin+'/recrutador/?lang=en');await page.getByRole('heading',{name:'Experience and education'}).waitFor();assert.equal(await page.locator('html').getAttribute('lang'),'en-US');await page.getByRole('button',{name:'PT-BR'}).click();await page.getByRole('heading',{name:'Experiência e formação'}).waitFor();assert.equal(await page.locator('html').getAttribute('lang'),'pt-BR');
+  await page.goto(origin+'/recrutador/?lang=en');await page.getByRole('heading',{name:'Experience and education'}).waitFor();assert.equal(await page.locator('html').getAttribute('lang'),'en-US');await page.getByRole('button',{name:'PT-BR'}).click();await page.getByRole('heading',{name:'Experiência e formação'}).waitFor();assert.equal(await page.locator('html').getAttribute('lang'),'pt-BR');assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'recruiter overflow');assert.equal(errors.length,0,errors.join('; '));
   await context.close();
  }
 }finally{await browser.close()}
