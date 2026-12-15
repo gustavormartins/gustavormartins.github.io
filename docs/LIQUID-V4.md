@@ -11,3 +11,8 @@ Preview only; do not merge or promote without Gustavo's approval.
 - Public demo routes and existing case studies retained. Their legacy interface is not yet fully localized.
 - Sales and BlohshOS are described as personal projects in development/experimental; no unverified links or metrics.
 - Replica is an initial Rust project, not a functioning audio player.
+
+## Acceptance gate
+- No production merge or promotion until original WebM is committed and playback verified, remaining demo/case translations are complete, and the final preview is reviewed against the Figma.
+- Browser CI exercises WebGL with software rendering, animation pause/resume, fallback and reduced motion; real GPU hardware/browser coverage is separate.
+- Resume is now bilingual. Existing demo and case pages still require full localization.
