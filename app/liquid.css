@@ -37,3 +37,5 @@
 html:has(.liquid-site){scroll-padding-top:0}
 .liquid-site #inicio{scroll-margin-top:0}
 .liquid-site .liquid-menu-button:focus-visible{outline-offset:3px}
+
+.secondary-locale{display:inline-flex;align-items:center;gap:8px;color:inherit;flex-wrap:nowrap;white-space:nowrap}.secondary-locale button{background:transparent;border:0;border-bottom:1px solid transparent;color:inherit;font:500 11px var(--mono);padding:6px 2px}.secondary-locale button[aria-pressed=true]{border-bottom-color:currentColor}.secondary-locale button:focus-visible{outline:2px solid currentColor}.opslens-page-header-inner nav,.play-demo-header-inner nav,.case-root .nav-inner{flex-wrap:wrap}.case-root .nav-inner .secondary-locale{margin-left:auto}@media(max-width:480px){.secondary-locale{gap:6px}.secondary-locale button{font-size:10px}.case-root .nav-inner{height:auto;min-height:76px;padding-block:10px}.opslens-page-header-inner,.play-demo-header-inner{flex-wrap:wrap}.opslens-page-header-inner nav,.play-demo-header-inner nav{gap:10px}}

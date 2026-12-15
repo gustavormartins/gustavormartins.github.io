@@ -1,7 +1,8 @@
-const CACHE_NAME = 'blohsh-blast-portfolio-v2';
+const CACHE_NAME = 'blohsh-blast-portfolio-v2-en';
 const APP_SHELL = [
   './',
   './index.html',
+  './index-en.html', './legacy-game.en.js', './phase3.en.js',
   './manifest.webmanifest',
   './icon.svg',
   './logo-official.svg',

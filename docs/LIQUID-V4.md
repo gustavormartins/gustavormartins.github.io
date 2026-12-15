@@ -16,3 +16,8 @@ Preview only; do not merge or promote without Gustavo's approval.
 - No production merge or promotion until original WebM is committed and playback verified, remaining demo/case translations are complete, and the final preview is reviewed against the Figma.
 - Browser CI exercises WebGL with software rendering, animation pause/resume, fallback and reduced motion; real GPU hardware/browser coverage is separate.
 - Resume is now bilingual. Existing demo and case pages still require full localization.
+
+## Localization pass
+- Secondary portfolio routes now select PT-BR or EN-US, including interactive OpsLens labels, playable demo wrapper and an English copy of the original game runtime. The localized copies preserve core game/API logic; language switching reloads the interactive view.
+- The original transparent WebM has been validated locally (VP9, alpha, 720×720, 5s, SHA-256 0ed9e80b75196eafa0904002e934be83478214ad174dced452e3d02dfa67e012) but binary transfer is still pending. No release until it is uploaded and tested.
+- Latest WebGL screenshot reviewed against the approved desktop composition. The procedural shader is an approximation of the Figma artwork, not a pixel-perfect texture replica.

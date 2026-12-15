@@ -7,12 +7,12 @@ import Link from 'next/link';
  * Blohsh artwork is placed behind the name as a subtle watermark.
  * The terminal caret is real CSS animation rather than a static screenshot.
  */
-export function BrandLogo() {
+export function BrandLogo({lang='pt'}:{lang?:'pt'|'en'}={}) {
   return (
     <Link
-      href="/"
+      href={lang==="en"?"/?lang=en":"/?lang=pt"}
       className="brand brand-lockup"
-      aria-label="Gustavo Martins Dev, Blohsh — voltar ao início"
+      aria-label={lang==="en"?"Gustavo Martins Dev, Blohsh — back to home":"Gustavo Martins Dev, Blohsh — voltar ao início"}
     >
       <span className="brand-monogram" aria-hidden="true">
         GM<span className="brand-terminal-cursor" />
