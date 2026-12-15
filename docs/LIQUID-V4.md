@@ -1,0 +1,13 @@
+# Blohsh Portfolio 4.0 — Liquid V3
+
+Design approved: https://www.figma.com/design/EtpCsAvBnDmqmYikNM7hBa?node-id=9-91
+Projects: https://www.figma.com/design/EtpCsAvBnDmqmYikNM7hBa?node-id=9-129
+
+Preview only; do not merge or promote without Gustavo's approval.
+- Home and six project states in PT-BR/EN-US, keyboard/touch/mouse support, persistent language.
+- Existing OpsLens and BlohshBlast recordings reused; other covers are editorial, not product screenshots.
+- GSAP introduction, Motion transitions, procedural WebGL background with static fallback and pause/reduced-motion.
+- Original animated logo: place the previously prepared transparent WebM at public/assets/blohsh-logo-transparente.webm. Until then the existing repository logo is used; do not claim original animation is live.
+- Public demo routes and existing case studies retained. Their legacy interface is not yet fully localized.
+- Sales and BlohshOS are described as personal projects in development/experimental; no unverified links or metrics.
+- Replica is an initial Rust project, not a functioning audio player.

@@ -1,6 +1,6 @@
 {
   "name": "blohsh-portfolio-next",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "private": true,
   "scripts": {
     "predev": "node scripts/prepare-next-assets.mjs",
@@ -15,7 +15,8 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "motion": "14.14.0",
-    "lucide-react": "1.73.0"
+    "lucide-react": "1.73.0",
+    "gsap": "3.13.0"
   },
   "devDependencies": {
     "@types/node": "^22.18.0",
