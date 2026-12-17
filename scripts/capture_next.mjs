@@ -34,7 +34,7 @@ try {
  await gp.screenshot({path:'snapshots-next/liquid-webgl.png',animations:'disabled'});
  await gp.getByRole('button',{name:'Pausar animação'}).click();await gp.locator('.liquid-gl.ready').waitFor({state:'hidden'});if(logoPresent)await gp.waitForFunction(()=>document.querySelector('.liquid-logo video')?.paused===true);
  await gp.getByRole('button',{name:'Reproduzir animação'}).click();await gp.locator('.liquid-gl.ready[data-rendered="true"]').waitFor();if(logoPresent)await gp.waitForFunction(()=>document.querySelector('.liquid-logo video')?.paused===false);
- await gp.getByRole('button',{name:'Menu +',exact:true}).click();await gp.getByRole('dialog',{name:'Menu'}).waitFor();await gp.locator('#liquid-menu .liquid-gl[data-geometry="swept-mesh"]').waitFor({timeout:20000});assert(await gp.locator('.liquid-menu-social a').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)<=15),'compact social navigation');assert(await gp.locator('.liquid-menu-brand span').evaluate(el=>getComputedStyle(el).letterSpacing==='normal'||getComputedStyle(el).letterSpacing==='0px'),'brand letter spacing');await gp.screenshot({path:'snapshots-next/figma-fullscreen-menu-1440.png',animations:'disabled'});
+ await gp.getByRole('button',{name:'Menu +',exact:true}).click();await gp.waitForURL('**/menu/?*');await gp.getByRole('dialog',{name:'Menu'}).waitFor();assert.equal(await gp.locator('.liquid-hero').count(),0,'menu has no underlying home');await gp.locator('#liquid-menu .liquid-gl[data-geometry="swept-mesh"]').waitFor({timeout:20000});assert(await gp.locator('.liquid-menu-social a').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)<=15),'compact social navigation');assert(await gp.locator('.liquid-menu-brand span').evaluate(el=>getComputedStyle(el).letterSpacing==='normal'||getComputedStyle(el).letterSpacing==='0px'),'brand letter spacing');await gp.screenshot({path:'snapshots-next/figma-fullscreen-menu-1440.png',animations:'disabled'});
  const menuDialog=gp.locator('#liquid-menu');
  for(const id of ['github','linkedin','resume']){
   const link=gp.locator('.liquid-menu-social a[data-destination="'+id+'"]');
@@ -53,7 +53,7 @@ try {
  await gp.waitForFunction(()=>document.querySelector('#liquid-menu')?.getAttribute('data-social-preview')==='github');
  await gp.locator('.liquid-menu-close').focus();
  await gp.waitForFunction(()=>document.querySelector('#liquid-menu')?.getAttribute('data-social-preview')==='none');
-await gp.keyboard.press('Escape');await gp.locator('#liquid-menu').waitFor({state:'detached'});assert(await gp.getByRole('button',{name:'Menu +',exact:true}).evaluate(el=>document.activeElement===el));assert.equal(gpuErrors.length,0,gpuErrors.join('; '));await gpu.close();
+await gp.keyboard.press('Escape');await gp.waitForURL(u=>u.pathname==='/');await gp.locator('#liquid-menu').waitFor({state:'detached'});await gp.waitForFunction(()=>document.activeElement?.classList.contains('liquid-menu-button'));assert.equal(gpuErrors.length,0,gpuErrors.join('; '));await gpu.close();
  // Test the actual unavailable-WebGL path on desktop, not only the mobile breakpoint.
  for(const width of [1440,390]){
   const fallback=await browser.newContext({viewport:{width,height:900},reducedMotion:'no-preference'});
@@ -69,7 +69,7 @@ await gp.keyboard.press('Escape');await gp.locator('#liquid-menu').waitFor({stat
    assert.deepEqual(dimensions,[1536,1024],'original poster decoded');
   }
   await fp.screenshot({path:'snapshots-next/liquid-fallback-'+width+'.png'});
-  await fp.getByRole('button',{name:'Menu +',exact:true}).click();await fp.getByRole('dialog',{name:'Menu'}).waitFor();
+  await fp.getByRole('button',{name:'Menu +',exact:true}).click();await fp.waitForURL('**/menu/?*');await fp.getByRole('dialog',{name:'Menu'}).waitFor();
   assert(await fp.locator('#liquid-menu .liquid-art-poster').isVisible(),'menu fallback layer');
   assert.equal(await fp.locator('#liquid-menu .liquid-gl.ready').count(),0);
   assert.equal(fallbackErrors.length,0,fallbackErrors.join('; '));
@@ -78,22 +78,25 @@ await gp.keyboard.press('Escape');await gp.locator('#liquid-menu').waitFor({stat
  for(const width of [1440,390,320]){
   const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});
   const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  const res=await page.goto(origin);assert(res?.ok());await page.locator('.liquid-site[data-hydrated="true"]').waitFor();await page.locator('.liquid-project-row').first().waitFor();
-  assert.equal(await page.locator('.liquid-project-row').count(),6);
+  const res=await page.goto(origin);assert(res?.ok());await page.locator('.liquid-site[data-hydrated="true"]').waitFor();assert.equal(await page.locator('.liquid-project-row').count(),0,'home does not include work');
+  assert.equal(await page.locator('#sobre,#contato,#projeto').count(),0,'home has no unrelated pages');
   assert.equal(await page.locator('.liquid-gl.ready').count(),0);assert(await page.getByRole('button',{name:'Reproduzir animação'}).isDisabled());
-  await page.getByRole('button',{name:'Menu +',exact:true}).click();await page.getByRole('dialog',{name:'Menu'}).waitFor();assert.equal(await page.locator('.liquid-menu-links a').count(),4);await page.locator('#liquid-menu a[href="#trabalhos"]').click();await page.locator('#liquid-menu').waitFor({state:'detached'});
-  await page.evaluate(()=>window.scrollTo(0,document.getElementById("trabalhos").offsetTop+10));await page.waitForFunction(()=>document.querySelector('.liquid-header')?.getAttribute('data-tone')==='light');
+  await page.getByRole('button',{name:'Menu +',exact:true}).click();await page.waitForURL('**/menu/?*');await page.getByRole('dialog',{name:'Menu'}).waitFor();assert.equal(await page.locator('.liquid-menu-links a').count(),4);await page.locator('#liquid-menu a[href^="/work/?"]').click();await page.waitForURL('**/work/?*');await page.locator('#liquid-menu').waitFor({state:'detached'});
+  await page.locator('.liquid-project-row').first().waitFor();assert.equal(await page.locator('.liquid-project-row').count(),6);
+  assert.equal(await page.locator('.liquid-hero,#sobre,#contato,#projeto').count(),0,'work contains only index');
+  await page.waitForFunction(()=>document.querySelector('.liquid-header')?.getAttribute('data-tone')==='light');
   const rows=page.locator('.liquid-project-row');
   for(let i=0;i<6;i++){await rows.nth(i).click();await page.waitForTimeout(60);assert.equal(await rows.nth(i).getAttribute('aria-pressed'),'true');assert.equal(await page.locator('.liquid-header').evaluate(el=>getComputedStyle(el).position),'fixed');assert.equal(await page.locator('.liquid-header').getAttribute('data-tone'),'light');assert.equal(await page.locator('.liquid-header').evaluate(el=>getComputedStyle(el).backgroundColor),await page.locator('.liquid-work').evaluate(el=>getComputedStyle(el).backgroundColor));}
   await rows.nth(1).click();await page.getByRole('button',{name:'EN-US'}).click();assert.equal(await page.locator('html').getAttribute('lang'),'en-US');assert.equal(await rows.nth(1).getAttribute('aria-pressed'),'true');
   await page.getByRole('button',{name:'PT-BR'}).click();assert.equal(await page.locator('html').getAttribute('lang'),'pt-BR');
-  if(width===1440){await page.locator('.liquid-cover').waitFor();const b=await page.locator('.liquid-cover').boundingBox();assert(b&&Math.abs(b.width-680)<=3&&Math.abs(b.height-640)<=2,'Figma 680×640 editorial cover');await page.screenshot({path:'snapshots-next/figma-work-1440.png',animations:'disabled'});}await page.locator('.liquid-film-button').click();await page.locator('.liquid-media video').waitFor();
+  if(width===1440){await page.locator('.liquid-cover').waitFor();const b=await page.locator('.liquid-cover').boundingBox();assert(b&&Math.abs(b.width-680)<=3&&Math.abs(b.height-640)<=2,'Figma 680×640 editorial cover');await page.screenshot({path:'snapshots-next/figma-work-1440.png',animations:'disabled'});}await page.locator('.liquid-feature-footer a').click();await page.waitForURL('**/work/opslens/?*');await page.locator('.liquid-film-button').click();await page.locator('.liquid-media video').waitFor();assert.equal(await page.locator('.liquid-project-row,.liquid-hero').count(),0,'case is independent');
   assert(await page.locator('.liquid-links a[href="/opslens/?lang=pt"]').count());
   await page.screenshot({path:'snapshots-next/liquid-'+width+'.png',fullPage:true,animations:'disabled'});
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow');
   assert.equal(errors.length,0,errors.join('; '));
   await page.reload();await page.locator('.liquid-site[data-hydrated="true"]').waitFor();assert.equal(await page.locator('html').getAttribute('lang'),'pt-BR');
-  for(const route of ['/cases/','/recrutador/','/jogar/','/opslens/']){const r=await page.goto(origin+route);assert(r?.ok(),route);assert(await page.locator('main').isVisible(),route);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),route+' overflow');}
+  await page.goto(origin+'/?lang=pt#python-lab');await page.waitForURL(u=>u.pathname==='/work/'&&u.searchParams.get('project')==='opslens');await page.locator('.liquid-project-row[aria-pressed=true]').waitFor();assert((await page.locator('.liquid-project-row[aria-pressed=true]').innerText()).includes('OpsLens'));
+  for(const route of ['/work/','/about/','/contact/','/work/sales/','/work/opslens/','/work/blast/','/work/salinha/','/work/blohshos/','/work/replica/','/cases/','/recrutador/','/jogar/','/opslens/']){const r=await page.goto(origin+route);assert(r?.ok(),route);assert(await page.locator('main').isVisible(),route);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),route+' overflow');}
   await page.goto(origin+'/recrutador/?lang=en');await page.getByRole('heading',{name:'Experience and education'}).waitFor();assert.equal(await page.locator('html').getAttribute('lang'),'en-US');await page.getByRole('button',{name:'PT-BR'}).click();await page.getByRole('heading',{name:'Experiência e formação'}).waitFor();assert.equal(await page.locator('html').getAttribute('lang'),'pt-BR');assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'recruiter overflow');assert.equal(errors.length,0,errors.join('; '));
   await page.locator('.liquid-recruiter').waitFor();assert.equal(await page.locator('.liquid-cv-row').count(),6);
   assert(await page.locator('.liquid-cv-evidence a[href="/opslens/?lang=pt"]').isVisible());

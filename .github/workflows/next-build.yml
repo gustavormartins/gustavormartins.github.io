@@ -40,6 +40,11 @@ jobs:
         run: |
           set -euo pipefail
           test -s out/index.html
+          test -s out/menu/index.html
+          test -s out/work/index.html
+          test -s out/about/index.html
+          test -s out/contact/index.html
+          for project in sales opslens blast salinha blohshos replica; do test -s "out/work/$project/index.html"; done
           test -s out/cases/index.html
           test -s out/recrutador/index.html
           test -s out/jogar/index.html

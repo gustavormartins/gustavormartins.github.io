@@ -26,7 +26,7 @@ export default function RecruiterProfile(){
   <a className="skip" href="#cv-main">{isEn?'Skip to content':'Ir para o conteúdo'}</a>
   <header className="liquid-cv-header">
    <a className="liquid-cv-brand" href={'/?lang='+lang} aria-label={c.nav}>GM_  /  BLOHSH</a>
-   <nav className="liquid-cv-nav" aria-label={c.nav}><a href={'/?lang='+lang+'#trabalhos'}>{c.nav} ↗</a><a className="liquid-cv-local-nav" href="#experiencia">{isEn?'Experience':'Experiência'}</a><a className="liquid-cv-local-nav" href="#evidencias">{isEn?'Skills':'Competências'}</a></nav>
+   <nav className="liquid-cv-nav" aria-label={c.nav}><a href={'/menu/?lang='+lang+'&from=%2Frecrutador%2F'}>{isEn?'Menu':'Menu'} +</a><a href={'/work/?lang='+lang}>{c.nav} ↗</a><a className="liquid-cv-local-nav" href="#experiencia">{isEn?'Experience':'Experiência'}</a><a className="liquid-cv-local-nav" href="#evidencias">{isEn?'Skills':'Competências'}</a></nav>
    <div className="liquid-lang" aria-label="Language / Idioma"><button type="button" aria-pressed={lang==='pt'} onClick={()=>change('pt')}>PT-BR</button><button type="button" aria-pressed={lang==='en'} onClick={()=>change('en')}>EN-US</button></div>
   </header>
   <main id="cv-main">
