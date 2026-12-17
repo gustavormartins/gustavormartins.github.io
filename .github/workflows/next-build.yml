@@ -7,6 +7,8 @@ on:
       - 'app/**'
       - 'components/**'
       - 'public/jogar/blohshblast/**'
+      - 'public/assets/blohsh-logo-transparente.webm'
+      - 'public/assets/liquid-original.png'
       - 'scripts/test_blohshblast_demo.mjs'
       - 'package.json'
       - 'tsconfig.json'
@@ -71,6 +73,14 @@ jobs:
         run: node scripts/test_blohshblast_demo.mjs
       - name: Exercise real OpsLens Python API from responsive dashboard
         run: node scripts/test_opslens_live.mjs
+      - name: Mandatory original Figma poster and logo integrity
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s out/assets/liquid-original.png
+          echo '45dd5e51ad62a6517451155be73439d1d0a360d68675bedca4948d157ed97175  out/assets/liquid-original.png' | sha256sum -c -
+          echo '0ed9e80b75196eafa0904002e934be83478214ad174dced452e3d02dfa67e012  out/assets/blohsh-logo-transparente.webm' | sha256sum -c -
       - name: Upload responsive snapshots
         if: always()
         uses: actions/upload-artifact@v4

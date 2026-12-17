@@ -1,7 +1,8 @@
-const CACHE_NAME = 'blohsh-blast-portfolio-v2';
+const CACHE_NAME = 'blohsh-blast-portfolio-v2-en';
 const APP_SHELL = [
   './',
   './index.html',
+  './index-en.html', './legacy-game.en.js', './phase3.en.js',
   './manifest.webmanifest',
   './icon.svg',
   './logo-official.svg',
@@ -85,7 +86,7 @@ self.addEventListener('fetch', event => {
           if (response.ok) return response;
           throw new Error('Navigation failed with ' + response.status);
         })
-        .catch(() => caches.match('./index.html'))
+        .catch(() => caches.match(url.pathname.endsWith('/index-en.html') ? './index-en.html' : './index.html'))
     );
     return;
   }
