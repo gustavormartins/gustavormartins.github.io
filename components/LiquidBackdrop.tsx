@@ -43,7 +43,7 @@ function sweptGeometry(curve:THREE.Curve<THREE.Vector3>, radius:number, phase:nu
       pos.push(v.x,v.y,v.z);
       if(i<segments&&j<sides){
         const k=i*(sides+1)+j, q=k+sides+1;
-        indices.push(k,q,k+1,q,q+1,k+1);
+        indices.push(k,k+1,q,q,k+1,q+1);
       }
     }
   }
@@ -99,7 +99,7 @@ export function LiquidBackdrop({paused,variant='hero'}:{paused:boolean;variant?:
       clearcoat:1,clearcoatRoughness:.035,
       transmission:.2,thickness:1.65,ior:1.47,
       attenuationColor:new THREE.Color('#44ff0e'),attenuationDistance:2.6,
-      envMapIntensity:2.15,side:THREE.DoubleSide
+      envMapIntensity:2.15,side:THREE.FrontSide
     });
     const rim=new THREE.DirectionalLight(0xbaff71,2.1);
     rim.position.set(-5,4,4);scene.add(rim);
