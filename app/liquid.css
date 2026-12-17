@@ -123,3 +123,49 @@ html:has(.liquid-site){scroll-padding-top:0}
  .liquid-cover h3{overflow-wrap:anywhere}
 }
 @media(prefers-reduced-motion:reduce){.liquid-gl{display:none}.liquid-art-poster{visibility:visible!important}}
+
+/* LIQUID 02 / Fullscreen menu and 05 / motion direction. */
+.liquid-header[data-menu=open]{visibility:hidden}
+.liquid-menu-button{display:block;white-space:nowrap;text-transform:uppercase}
+.liquid-header[data-tone=dark]:not([data-menu=open]){background:transparent}
+.liquid-controls{margin-right:0;gap:24px}
+.liquid-menu{position:fixed;inset:0;z-index:40;isolation:isolate;overflow:auto;display:block;padding:0;background:#050807;color:#eff1e8}
+.liquid-menu-sculpture{position:absolute;inset:0 0 0 52.0833%;overflow:hidden;z-index:-2;opacity:.72}
+.liquid-menu-sculpture .liquid-art-poster,.liquid-menu-sculpture .liquid-gl.ready{opacity:1}
+.liquid-menu-sculpture .liquid-art-wash{opacity:0}
+.liquid-menu-panel{position:absolute;inset:0 auto 0 0;width:54.5139%;background:#050807;z-index:-1}
+.liquid-menu-top{position:relative;display:flex;align-items:center;justify-content:space-between;padding:30px 40px 0;gap:15px}
+.liquid-menu-brand{display:flex;align-items:baseline;gap:0;color:#eff1e8}
+.liquid-menu-brand b{font:700 34px/1.28 var(--display);letter-spacing:-.05em}
+.liquid-menu-brand span{font:400 12px var(--mono);margin-left:0}
+.liquid-menu-close{font:400 14px var(--mono)!important;border:0;background:none;color:#eff1e8;padding:12px 16px;text-transform:uppercase}
+.liquid-menu-links{position:relative;display:grid;gap:2px;margin:clamp(85px,14.8889vh,134px) 0 0 clamp(30px,5.9722vw,86px);width:min(48vw,670px)}
+.liquid-menu-links a{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:start;font:700 clamp(55px,6.3889vw,92px)/1.272 var(--display);letter-spacing:-.05em;color:#eff1e8;white-space:nowrap;transition:color .25s}
+.liquid-menu-links a:hover,.liquid-menu-links a:focus-visible{color:#39ff14}
+.liquid-menu-links a small{font:400 14px/1.28 var(--mono);margin:28px 0 0;color:#39ff14;letter-spacing:0}
+.liquid-menu-social{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:clamp(26px,8.1vh,73px) 0 0 clamp(50px,9.1667vw,132px);font:400 14px var(--mono);color:#eff1e8}
+.liquid-menu-social a:hover{color:#39ff14}
+.liquid-menu-foot{display:block;margin:clamp(45px,9vh,80px) 40px 30px;font:400 12px var(--mono)}
+.liquid-feature{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"cover" "footer"}
+.liquid-feature>.liquid-cover{grid-area:cover}.liquid-feature-footer{grid-area:footer}
+.liquid-work,.liquid-header[data-tone=light]{transition:background .35s ease,color .35s ease}
+.liquid-detail{border-top-color:var(--case-accent,#344236)}
+@media(min-width:901px){
+ .liquid-desktop{left:45.1389%;gap:clamp(18px,3.33vw,48px)}
+ .liquid-controls{gap:16px}
+ .liquid-lang{gap:16px}
+}
+@media(min-width:901px) and (max-width:1200px){.liquid-desktop{left:36%;gap:18px}.liquid-controls{gap:10px}.liquid-lang{gap:10px}}
+@media(max-width:900px){
+ .liquid-menu-sculpture{inset:0 0 0 45%;opacity:.45}
+ .liquid-menu-panel{width:58%;background:linear-gradient(90deg,#050807 65%,transparent)}
+ .liquid-menu-top{padding:22px 20px 0}
+ .liquid-menu-brand b{font-size:27px}.liquid-menu-brand span{display:none}
+ .liquid-menu-links{margin:clamp(65px,15vh,110px) 20px 0;width:auto}
+ .liquid-menu-links a{font-size:clamp(48px,12vw,68px);grid-template-columns:28px minmax(0,1fr)}
+ .liquid-menu-links a small{font-size:12px;margin-top:17px}
+ .liquid-menu-social{margin:55px 20px 0;font-size:11px}
+ .liquid-menu-foot{margin:55px 20px 22px;font-size:10px}
+}
+@media(max-width:480px){.liquid-header{padding:0 16px}.liquid-brand>span:first-child{font-size:18px!important}.liquid-controls{gap:8px}.liquid-menu-button{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.liquid-menu-links a,.liquid-work,.liquid-header{transition:none!important}}

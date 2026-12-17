@@ -8,6 +8,7 @@ on:
       - 'components/**'
       - 'public/jogar/blohshblast/**'
       - 'public/assets/blohsh-logo-transparente.webm'
+      - 'public/assets/liquid-original.png'
       - 'scripts/test_blohshblast_demo.mjs'
       - 'package.json'
       - 'tsconfig.json'
