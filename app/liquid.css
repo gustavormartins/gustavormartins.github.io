@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap');
 .liquid-site{--ink:#050807;--paper:#eff1e8;--acid:#39ff14;--display:'Space Grotesk',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif;--work-color:#39ff14;font-family:var(--body);color:var(--paper);background:var(--ink);line-height:1.5}
 .liquid-site *{box-sizing:border-box}.liquid-site button{font:inherit}.liquid-site button:focus-visible,.liquid-site a:focus-visible{outline:2px solid currentColor;outline-offset:5px}.liquid-site a{text-decoration:none}.liquid-site h1,.liquid-site h2,.liquid-site h3{font-family:var(--display);letter-spacing:-.065em;line-height:.98;margin:0}
 .liquid-header{position:absolute;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:28px clamp(18px,3vw,44px);font:500 12px var(--mono);color:var(--paper)}
@@ -38,3 +38,88 @@ html:has(.liquid-site){scroll-padding-top:0}
 .liquid-site #inicio{scroll-margin-top:0}
 .liquid-site .liquid-menu-button:focus-visible{outline-offset:3px}
 
+
+/* Exact values decoded from the supplied .fig: 9:91, 9:129–9:588, 11:278–473. */
+.liquid-site{--mono:'JetBrains Mono',monospace;--liquid-art:url('/assets/liquid-original.png')}
+.liquid-backdrop{background:#050807}
+.liquid-backdrop::before,.liquid-backdrop::after{display:none}
+.liquid-art-poster,.liquid-gl,.liquid-art-wash{position:absolute;inset:0;width:100%;height:100%}
+.liquid-art-poster{background:var(--liquid-art) center/cover no-repeat;opacity:.45}
+.liquid-gl{z-index:1;opacity:0;transition:none}
+.liquid-gl.ready{opacity:.45}
+.liquid-backdrop:has(.liquid-gl.ready) .liquid-art-poster{visibility:hidden}
+.liquid-art-wash{background:#050807;opacity:.32;z-index:2;pointer-events:none}
+.liquid-header{height:96px;min-height:0;padding:0 42px;background:transparent;backdrop-filter:none;color:#eff1e8}
+.liquid-header[data-tone=light]{background:var(--work-color);color:#050807}
+.liquid-header[data-tone=dark]:not([data-menu=open]){background:#050807e8}
+.liquid-header[data-tone=dark]:not([data-menu=open]):has(+main #inicio:hover){background:transparent}
+.liquid-brand>span:first-child{font:700 25px var(--display);letter-spacing:-.05em;white-space:pre}
+.liquid-desktop{position:absolute;left:45.1389%;gap:48px;font:400 13px var(--mono);text-transform:uppercase}
+.liquid-controls{margin-left:auto;margin-right:75px}
+.liquid-lang{gap:30px}
+.liquid-lang button{font:400 13px var(--mono)}
+.liquid-hero h1{color:#eff1e8;font-weight:700;letter-spacing:-.05em;font-size:clamp(46px,5.69444vw,82px)}
+.liquid-hero p{font:400 24px var(--body)}
+.liquid-hero-cta{font:400 18px var(--mono);text-transform:uppercase;border:0;padding:0}
+.liquid-hero-bottom{bottom:34px;left:42px;right:96px;font:400 12px var(--mono)}
+.liquid-cover-art{position:absolute;z-index:-1;left:33.8235%;top:0;width:66.1765%;height:60.9375%;background:var(--liquid-art) center/cover no-repeat;opacity:.7}
+.liquid-cover[data-project=sales]::before{content:"";position:absolute;inset:0;z-index:-1;background:#101a12;opacity:.4}
+.liquid-cover-bottom small{color:#eff1e8}
+.liquid-case-media{max-width:960px;margin:0 0 32px}
+.liquid-case-media:empty{display:none}
+.liquid-concepts b{color:#eff1e8}
+.liquid-index-bottom p{font:400 17px var(--body);margin:12px 0 0}
+@media(min-width:901px){
+ .liquid-hero{height:max(100svh,720px);padding:0;display:block}
+ .liquid-hero-content{position:absolute;inset:0;display:block;max-width:none}
+ .liquid-logo{position:absolute;top:14.4444%;left:50%;transform:translateX(-50%);width:min(25vw,360px);height:min(25vw,360px)}
+ .liquid-hero h1{position:absolute;top:57.1111%;width:100%;line-height:1.28}
+ .liquid-hero p{position:absolute;top:68.7778%;width:100%;line-height:1.22}
+ .liquid-hero-cta{position:absolute;top:79%;left:50%;transform:translateX(-50%);white-space:nowrap;line-height:24px}
+ .liquid-work{padding:108px 40px 50px 44px;min-height:max(100svh,900px);scroll-margin-top:0}
+ .liquid-work-inner{max-width:none;grid-template-columns:minmax(0,630fr) minmax(0,680fr);gap:46px}
+ .liquid-index{position:relative}
+ .liquid-index h2{font-size:clamp(64px,7.5vw,108px);letter-spacing:-.05em;line-height:1.28;margin:-5px 0 0;position:relative}
+ .liquid-index h2 sup{position:absolute;left:80.63%;top:21px;font:400 20px var(--mono)}
+ .liquid-index .liquid-kicker{position:absolute;top:120px;font:400 13px var(--mono)}
+ .liquid-list{border-top:0;margin-top:33px;display:grid;gap:5px}
+ .liquid-project-row{height:68px;min-height:68px;position:relative;grid-template-columns:24px minmax(0,1fr) minmax(120px,auto) 14px;gap:16px;padding:0;border-bottom:1px solid #05080761}
+ .liquid-project-row[aria-pressed=true]{box-shadow:none;padding-left:0}
+ .liquid-project-row[aria-pressed=true]::before{content:"";position:absolute;left:-20px;top:13px;width:5px;height:42px;background:#050807}
+ .liquid-project-row[aria-pressed=false]{opacity:.64}
+ .liquid-project-row strong{font:700 clamp(23px,2.3611vw,34px)/1.28 var(--display);letter-spacing:-.05em}
+ .liquid-number{font:400 12px var(--mono)}.liquid-category{font:400 13px var(--mono)}
+ .liquid-index-bottom{display:block;padding:0;margin-top:49px;font:400 12px var(--mono)}
+ .liquid-cover{height:640px;min-height:640px;padding:0;display:block}
+ .liquid-cover-top{position:absolute;left:30px;right:32px;top:22px;font:400 14px var(--mono);height:57px;align-items:flex-start;padding-top:7px}
+ .liquid-cover-top img{position:absolute;right:1px;top:0;width:57px;height:57px;object-fit:contain}
+ .liquid-cover-status{position:absolute;left:30px;top:62px;font:400 13px var(--mono);opacity:1}
+ .liquid-watermark{top:61px;left:57.35%;right:auto;font:700 clamp(140px,15.9722vw,230px)/1.28 var(--display);opacity:.14;letter-spacing:-.05em}
+ .liquid-cover h3{position:absolute;top:136px;left:29px;right:15px;font-size:clamp(48px,5.9722vw,86px);letter-spacing:-.05em;line-height:1.058;margin:0;overflow-wrap:normal}
+ .liquid-cover[data-project=sales] h3{font-size:clamp(48px,5.8333vw,84px)}
+ .liquid-cover p{position:absolute;top:347px;left:32px;right:32px;font:400 19px/1.3 var(--body);max-width:none;margin:0}
+ .liquid-concepts{position:absolute;left:32px;right:37px;top:452px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:0;padding:0}
+ .liquid-concepts div{border-top:1px solid color-mix(in srgb,var(--cover-accent) 65%,transparent);padding:17px 0 0;gap:5px}
+ .liquid-concepts span{font:400 12px var(--mono)}
+ .liquid-concepts b{font:700 42px/1.28 var(--display);letter-spacing:-.05em}
+ .liquid-cover-bottom{position:absolute;left:32px;right:32px;top:560px;display:block;border-top:1px solid #eff1e861;padding-top:16px;font:400 13px var(--mono)}
+ .liquid-cover-bottom small{position:absolute;top:43px;right:18%;font:400 10px var(--mono)}
+ .liquid-feature-footer{padding:0;margin-top:8px;align-items:flex-start;font:400 11px var(--mono);color:#050807}
+ .liquid-feature-footer a{margin:29px 96px 0 0;border:0;font:400 17px var(--mono);white-space:nowrap}
+}
+@media(max-width:900px){
+ .liquid-header{height:76px;padding:0 20px}
+ .liquid-controls{margin:0;gap:12px}.liquid-lang{gap:6px}
+ .liquid-lang button{font-size:11px}
+ .liquid-brand>span:first-child{font-size:23px}
+ .liquid-hero h1{font-size:clamp(43px,8vw,65px)}
+ .liquid-hero p{font-size:15px}
+ .liquid-hero-cta{font-size:14px}
+ .liquid-hero-bottom{left:20px;right:20px;bottom:30px;font-size:10px}
+ .liquid-hero .liquid-art-poster{opacity:.65}
+ .liquid-hero .liquid-art-wash{opacity:.32}
+ .liquid-index h2{margin:0 0 14px}.liquid-index .liquid-kicker{margin-bottom:28px}
+ .liquid-cover{min-height:460px}
+ .liquid-cover h3{overflow-wrap:anywhere}
+}
+@media(prefers-reduced-motion:reduce){.liquid-gl{display:none}.liquid-art-poster{visibility:visible!important}}

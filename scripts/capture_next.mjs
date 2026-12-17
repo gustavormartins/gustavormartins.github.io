@@ -6,6 +6,10 @@ import assert from 'node:assert/strict';
 const origin='http://127.0.0.1:4173';
 const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 await mkdir('snapshots-next',{recursive:true});
+const artPath='out/assets/liquid-original.png';
+const artPresent=existsSync(artPath);
+if(artPresent)assert.equal(createHash('sha256').update(await readFile(artPath)).digest('hex'),'45dd5e51ad62a6517451155be73439d1d0a360d68675bedca4948d157ed97175','exact Figma image checksum');
+else console.warn('RELEASE BLOCKER: original Figma artwork not committed.');
 const logoPath='out/assets/blohsh-logo-transparente.webm';
 const logoPresent=existsSync(logoPath);
 if(logoPresent){
@@ -16,12 +20,11 @@ if(logoPresent){
 try {
  const gpu=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
  const gp=await gpu.newPage();const gpuErrors=[];gp.on('pageerror',e=>gpuErrors.push(e.message));
- await gp.goto(origin);await gp.locator('.liquid-site[data-hydrated="true"]').waitFor();await gp.locator('.liquid-gl.ready[data-rendered="true"]').waitFor({timeout:15000});
- await gp.waitForFunction(()=>Number(document.querySelector('.liquid-gl')?.dataset.frames)>=30,{},{timeout:15000});
+ await gp.goto(origin);await gp.locator('.liquid-site[data-hydrated="true"]').waitFor();if(artPresent){await gp.locator('.liquid-gl.ready[data-rendered="true"]').waitFor({timeout:15000});await gp.waitForFunction(()=>Number(document.querySelector('.liquid-gl')?.dataset.frames)>=30,{},{timeout:15000});}
  if(logoPresent){await gp.locator('.liquid-logo video').waitFor();await gp.waitForFunction(()=>{const v=document.querySelector('.liquid-logo video');return v?.videoWidth===720&&v.videoHeight===720&&v.currentTime>0&&!v.paused},{},{timeout:15000});}
  await gp.screenshot({path:'snapshots-next/liquid-webgl.png',animations:'disabled'});
  await gp.getByRole('button',{name:'Pausar animação'}).click();await gp.locator('.liquid-gl.ready').waitFor({state:'hidden'});if(logoPresent)await gp.waitForFunction(()=>document.querySelector('.liquid-logo video')?.paused===true);
- await gp.getByRole('button',{name:'Reproduzir animação'}).click();await gp.locator('.liquid-gl.ready[data-rendered="true"]').waitFor();if(logoPresent)await gp.waitForFunction(()=>document.querySelector('.liquid-logo video')?.paused===false);
+ await gp.getByRole('button',{name:'Reproduzir animação'}).click();if(artPresent)await gp.locator('.liquid-gl.ready[data-rendered="true"]').waitFor();if(logoPresent)await gp.waitForFunction(()=>document.querySelector('.liquid-logo video')?.paused===false);
  assert.equal(gpuErrors.length,0,gpuErrors.join('; '));await gpu.close();
  const fallback=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'no-preference'});
  await fallback.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){if(type==='webgl'||type==='webgl2')return null;return original.call(this,type,...args)}});
@@ -38,7 +41,7 @@ try {
   for(let i=0;i<6;i++){await rows.nth(i).click();await page.waitForTimeout(60);assert.equal(await rows.nth(i).getAttribute('aria-pressed'),'true');assert.equal(await page.locator('.liquid-header').evaluate(el=>getComputedStyle(el).position),'fixed');assert.equal(await page.locator('.liquid-header').getAttribute('data-tone'),'light');assert.equal(await page.locator('.liquid-header').evaluate(el=>getComputedStyle(el).backgroundColor),await page.locator('.liquid-work').evaluate(el=>getComputedStyle(el).backgroundColor));}
   await rows.nth(1).click();await page.getByRole('button',{name:'EN-US'}).click();assert.equal(await page.locator('html').getAttribute('lang'),'en-US');assert.equal(await rows.nth(1).getAttribute('aria-pressed'),'true');
   await page.getByRole('button',{name:'PT-BR'}).click();assert.equal(await page.locator('html').getAttribute('lang'),'pt-BR');
-  await page.locator('.liquid-film-button').click();await page.locator('.liquid-media video').waitFor();
+  if(width===1440){await page.locator('.liquid-cover').waitFor();const b=await page.locator('.liquid-cover').boundingBox();assert(b&&Math.abs(b.width-680)<=3&&Math.abs(b.height-640)<=2,'Figma 680×640 editorial cover');await page.screenshot({path:'snapshots-next/figma-work-1440.png',animations:'disabled'});}await page.locator('.liquid-film-button').click();await page.locator('.liquid-media video').waitFor();
   assert(await page.locator('.liquid-links a[href="/opslens/?lang=pt"]').count());
   await page.screenshot({path:'snapshots-next/liquid-'+width+'.png',fullPage:true,animations:'disabled'});
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow');
@@ -52,4 +55,5 @@ try {
   await context.close();
  }
 }finally{await browser.close()}
-console.log('Liquid WebGL, pause/resume, fallback, mobile menu, project selection, locale, recruiter, demo links and responsive checks passed');
+assert(artPresent,'Release blocked: upload the exact Figma artwork to public/assets/liquid-original.png');
+console.log('Liquid original Figma texture, geometry, WebGL, pause/resume, fallback, mobile menu, project selection, locale, recruiter, demo links and responsive checks passed');
