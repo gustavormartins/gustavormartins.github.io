@@ -266,3 +266,25 @@ html:has(.liquid-site){scroll-padding-top:0}
 @media(max-width:900px){.liquid-menu-route-overlay{left:58%}.liquid-menu-route-mark{padding:18px}.liquid-menu-route-caption>strong{font-size:clamp(20px,5vw,44px)}.liquid-menu-route-caption>span{display:none}.liquid-menu-route-number{font-size:clamp(52px,18vw,140px)}.liquid-menu-links a[data-preview=true] .liquid-menu-route-label{transform:translateX(3px)}.liquid-menu-route-label>i{display:none}}
 .liquid-menu[data-motion=off] .liquid-menu-route-mark,.liquid-menu[data-motion=off] .liquid-menu-route-number,.liquid-menu[data-motion=off] .liquid-menu-route-caption,.liquid-menu[data-motion=off] .liquid-menu-route-label,.liquid-menu[data-motion=off] .liquid-menu-route-label>i,.liquid-menu[data-motion=off] .liquid-art-poster{transition:none!important;transform:none!important}
 @media(prefers-reduced-motion:reduce){.liquid-menu-route-mark,.liquid-menu-route-number,.liquid-menu-route-caption,.liquid-menu-route-label,.liquid-menu-route-label>i,.liquid-menu-sculpture .liquid-art-poster{transition:none!important;transform:none!important}}
+
+
+/* One persistent project scene; editorial content never depends on the GPU. */
+.liquid-feature{position:relative;isolation:isolate}
+.liquid-project-stage{grid-area:cover;position:relative;overflow:hidden;isolation:isolate;pointer-events:none;background:var(--cover-color);z-index:0}
+.liquid-project-stage .liquid-backdrop{z-index:0;background:var(--cover-color);opacity:.82}
+.liquid-project-stage .liquid-art-poster{opacity:.48;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.liquid-project-stage .liquid-gl.ready{opacity:.78}
+.liquid-project-stage .liquid-art-wash{opacity:.48;background:linear-gradient(90deg,#050807e8 0%,#05080780 58%,#05080755 100%)}
+.liquid-feature>.liquid-cover{z-index:1;background-color:transparent!important}
+.liquid-feature>.liquid-cover::before{display:none}
+.liquid-feature-footer{position:relative;z-index:2}
+.liquid-project-media-controls{display:grid;gap:9px;justify-items:start}
+.liquid-project-media-controls button{border:1px solid currentColor;background:transparent;color:inherit;padding:5px 8px;font:inherit;cursor:pointer}
+.liquid-project-media-controls button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.liquid-feature[data-active-project=sales] .liquid-project-stage .liquid-art-poster{transform:scale(1.06) rotate(-3deg)}
+.liquid-feature[data-active-project=opslens] .liquid-project-stage .liquid-art-poster{transform:scale(1.14) translate(-3%,2%)}
+.liquid-feature[data-active-project=blast] .liquid-project-stage .liquid-art-poster{transform:scale(1.16) rotate(5deg)}
+.liquid-feature[data-active-project=salinha] .liquid-project-stage .liquid-art-poster{transform:scale(1.12) translate(3%,-2%) rotate(-4deg)}
+.liquid-feature[data-active-project=blohshos] .liquid-project-stage .liquid-art-poster{transform:scale(1.18) translate(0,3%)}
+.liquid-feature[data-active-project=replica] .liquid-project-stage .liquid-art-poster{transform:scale(1.14) rotate(-6deg)}
+.liquid-site[data-motion=off] .liquid-project-stage .liquid-art-poster{transition:none!important}

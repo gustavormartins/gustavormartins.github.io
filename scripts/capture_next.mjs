@@ -77,7 +77,24 @@ try {
  await gp.waitForFunction(()=>document.querySelector('#liquid-menu')?.getAttribute('data-social-preview')==='github');
  await gp.locator('.liquid-menu-close').focus();
  await gp.waitForFunction(()=>document.querySelector('#liquid-menu')?.getAttribute('data-social-preview')==='none');
-await gp.keyboard.press('Escape');await gp.waitForURL(u=>u.pathname==='/');await gp.locator('#liquid-menu').waitFor({state:'detached'});await gp.waitForFunction(()=>document.activeElement?.classList.contains('liquid-menu-button'));assert.equal(gpuErrors.length,0,gpuErrors.join('; '));await gpu.close();
+await gp.keyboard.press('Escape');await gp.waitForURL(u=>u.pathname==='/');await gp.locator('#liquid-menu').waitFor({state:'detached'});await gp.waitForFunction(()=>document.activeElement?.classList.contains('liquid-menu-button'));assert.equal(gpuErrors.length,0,gpuErrors.join('; '));
+ await gp.goto(origin+'/work/?lang=pt');
+ await gp.locator('.liquid-site[data-hydrated="true"]').waitFor();
+ const projectCanvas=gp.locator('.liquid-project-stage canvas');
+ await projectCanvas.waitFor();
+ const projectTransforms=new Set();
+ for(const [index,id] of ['sales','opslens','blast','salinha','blohshos','replica'].entries()){
+  const row=gp.locator('.liquid-project-row').nth(index);
+  await row.focus();await row.click();
+  await gp.waitForFunction(id=>{const f=document.querySelector('.liquid-feature');const c=f?.querySelector('canvas');return f?.getAttribute('data-active-project')===id&&c?.dataset.projectPose===id&&Number(c.dataset.projectPoseProgress)>=.9},id,{timeout:90000});
+  projectTransforms.add(await projectCanvas.getAttribute('data-project-pose-transform'));
+  assert.equal(await gp.locator('.liquid-project-stage canvas').count(),1,'one persistent project canvas');
+ }
+ assert.equal(projectTransforms.size,6,'six distinct project poses');
+ await gp.getByRole('button',{name:'Pausar animação'}).click();
+ await gp.locator('.liquid-project-stage .liquid-gl.ready').waitFor({state:'hidden'});
+ assert(await gp.locator('.liquid-project-stage .liquid-art-poster').isVisible());
+ assert.equal(gpuErrors.length,0,gpuErrors.join('; '));await gpu.close();
  // Explicit WebGPU opt-in on a browser without a GPU API must return to WebGL.
  const noGpu=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
  await noGpu.addInitScript(()=>Object.defineProperty(navigator,'gpu',{value:undefined,configurable:true}));
