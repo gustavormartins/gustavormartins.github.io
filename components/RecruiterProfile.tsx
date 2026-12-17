@@ -1,8 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { BrandLogo } from '@/components/BrandLogo';
+import { LiquidBackdrop } from '@/components/LiquidBackdrop';
+import { motion } from 'motion/react';
 import { PrintProfileButton } from '@/components/PrintProfileButton';
-import '../app/folio.css';
+import '../app/recruiter-liquid.css';
 
 type Lang='pt'|'en';
 const copy={
@@ -11,17 +12,43 @@ const copy={
 };
 export default function RecruiterProfile(){
  const [lang,setLang]=useState<Lang>('pt');
+ const [hydrated,setHydrated]=useState(false),[reduced,setReduced]=useState(false),[paused,setPaused]=useState(false);
+ useEffect(()=>{const m=matchMedia('(prefers-reduced-motion: reduce)');const sync=()=>setReduced(m.matches);sync();setHydrated(true);m.addEventListener('change',sync);return()=>m.removeEventListener('change',sync)},[]);
+ const motionDisabled=!hydrated||reduced||paused;
  useEffect(()=>{try{const q=new URLSearchParams(location.search).get('lang');const s=localStorage.getItem('blohsh-locale');if(q==='en'||q==='pt')setLang(q);else if(s==='en'||s==='pt')setLang(s)}catch{}},[]);
  useEffect(()=>{document.documentElement.lang=lang==='en'?'en-US':'pt-BR'},[lang]);
  function change(next:Lang){setLang(next);try{localStorage.setItem('blohsh-locale',next);const u=new URL(location.href);u.searchParams.set('lang',next);history.replaceState(null,'',u)}catch{}}
  const c=copy[lang];
- return <div className="folio cv"><header><BrandLogo/><nav aria-label={c.nav}><a href={'/?lang='+lang+'#trabalhos'}>{c.nav}</a><button type="button" aria-pressed={lang==='pt'} onClick={()=>change('pt')}>PT-BR</button><button type="button" aria-pressed={lang==='en'} onClick={()=>change('en')}>EN-US</button></nav></header>
- <main><p className="folio-location">{c.location}</p><h1>Gustavo Martins</h1>
- <p className="cv-intro">{c.intro}</p>
- <section><h2>{c.experience}</h2><dl><dt>Grupo Energisa · GPAN</dt><dd>{c.energisa}</dd><dt>{c.degree}</dt><dd>{c.education}</dd><dt>{c.senai}</dt><dd>{c.training}</dd></dl></section>
- <section id="evidencias"><h2>{c.skills}</h2><dl>
- <dt>{lang==='en'?'Python and FastAPI':'Python e FastAPI'}</dt><dd>{c.ops} <a href={'/opslens/?lang='+lang}>{c.opsLink}</a></dd>
- <dt>{lang==='en'?'Linux and Bash':'Linux e Bash'}</dt><dd>{c.linux} <a href="https://github.com/gustavormartins/salinha-linux-compat-kit">{c.linuxLink}</a></dd>
- <dt>JavaScript</dt><dd>{c.blast} <a href={'/jogar/?lang='+lang}>{c.blastLink}</a></dd></dl></section></main>
- <footer><div><h2>{c.contact}</h2><a href="mailto:gustavoromaom178@hotmail.com">gustavoromaom178@hotmail.com</a></div><PrintProfileButton label={c.print}/></footer></div>
+ const isEn=lang==='en';
+ const experienceRows=[['Grupo Energisa · GPAN',c.energisa],[c.degree,c.education],[c.senai,c.training]];
+ const evidenceRows=[{title:isEn?'Python and FastAPI':'Python e FastAPI',description:c.ops,link:c.opsLink,href:'/opslens/?lang='+lang,project:'OpsLens'},{title:isEn?'Linux and Bash':'Linux e Bash',description:c.linux,link:c.linuxLink,href:'https://github.com/gustavormartins/salinha-linux-compat-kit',project:'Salinha'},{title:'JavaScript',description:c.blast,link:c.blastLink,href:'/jogar/?lang='+lang,project:'BlohshBlast'}];
+ return <div className="liquid-site liquid-recruiter" data-hydrated={hydrated?"true":"false"} data-motion={motionDisabled?"off":"on"}>
+  <a className="skip" href="#cv-main">{isEn?'Skip to content':'Ir para o conteúdo'}</a>
+  <header className="liquid-cv-header">
+   <a className="liquid-cv-brand" href={'/?lang='+lang} aria-label={c.nav}>GM_  /  BLOHSH</a>
+   <nav className="liquid-cv-nav" aria-label={c.nav}><a href={'/?lang='+lang+'#trabalhos'}>{c.nav} ↗</a><a className="liquid-cv-local-nav" href="#experiencia">{isEn?'Experience':'Experiência'}</a><a className="liquid-cv-local-nav" href="#evidencias">{isEn?'Skills':'Competências'}</a></nav>
+   <div className="liquid-lang" aria-label="Language / Idioma"><button type="button" aria-pressed={lang==='pt'} onClick={()=>change('pt')}>PT-BR</button><button type="button" aria-pressed={lang==='en'} onClick={()=>change('en')}>EN-US</button></div>
+  </header>
+  <main id="cv-main">
+   <section className="liquid-cv-hero" aria-labelledby="cv-title">
+    <div className="liquid-cv-art" aria-hidden="true"><LiquidBackdrop paused={motionDisabled}/></div>
+    <motion.div className="liquid-cv-hero-copy" initial={false} animate={{opacity:1,y:0}} transition={{duration:motionDisabled?0:.5}}>
+     <p className="liquid-cv-kicker">{c.location}</p>
+     <h1 id="cv-title">GUSTAVO{' '}<br/>MARTINS<span>.</span></h1>
+     <p className="liquid-cv-intro">{c.intro}</p>
+     <div className="liquid-cv-actions"><PrintProfileButton label={c.print}/><a href="#evidencias">{isEn?'View evidence':'Ver evidências'} ↗</a></div>
+    </motion.div>
+    <div className="liquid-cv-hero-bottom"><span>BLOHSH / {isEn?'RESUME':'CURRÍCULO'}</span><button type="button" disabled={!hydrated||reduced} aria-pressed={paused||reduced} onClick={()=>setPaused(!paused)}>{paused||reduced?(isEn?'Play animation':'Reproduzir animação'):(isEn?'Pause animation':'Pausar animação')}</button></div>
+   </section>
+   <section id="experiencia" className="liquid-cv-experience">
+    <div className="liquid-cv-section-head"><span>01 / {isEn?'BACKGROUND':'TRAJETÓRIA'}</span><h2>{c.experience}</h2></div>
+    <dl className="liquid-cv-rows">{experienceRows.map(([title,description],i)=><div key={title} className="liquid-cv-row"><span className="liquid-cv-row-number" aria-hidden="true">0{i+1}</span><dt>{title}</dt><dd>{description}</dd></div>)}</dl>
+   </section>
+   <section id="evidencias" className="liquid-cv-evidence">
+    <div className="liquid-cv-section-head"><span>02 / {isEn?'SELECTED EVIDENCE':'EVIDÊNCIAS'}</span><h2>{c.skills}</h2></div>
+    <dl className="liquid-cv-rows">{evidenceRows.map((item,i)=><div key={item.project} className="liquid-cv-row"><span className="liquid-cv-row-number" aria-hidden="true">0{i+1}</span><dt>{item.title}<small>{item.project}</small></dt><dd>{item.description}<a href={item.href}>{item.link} ↗</a></dd></div>)}</dl>
+   </section>
+  </main>
+  <footer className="liquid-cv-footer"><div><p className="liquid-cv-kicker">03 / {isEn?'CONTACT':'CONTATO'}</p><h2>{c.contact}</h2><a href="mailto:gustavoromaom178@hotmail.com">gustavoromaom178@hotmail.com ↗</a></div><PrintProfileButton label={c.print}/><small>BLOHSH / 2026</small></footer>
+ </div>
 }

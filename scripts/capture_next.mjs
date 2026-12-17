@@ -95,6 +95,19 @@ await gp.keyboard.press('Escape');await gp.locator('#liquid-menu').waitFor({stat
   await page.reload();await page.locator('.liquid-site[data-hydrated="true"]').waitFor();assert.equal(await page.locator('html').getAttribute('lang'),'pt-BR');
   for(const route of ['/cases/','/recrutador/','/jogar/','/opslens/']){const r=await page.goto(origin+route);assert(r?.ok(),route);assert(await page.locator('main').isVisible(),route);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),route+' overflow');}
   await page.goto(origin+'/recrutador/?lang=en');await page.getByRole('heading',{name:'Experience and education'}).waitFor();assert.equal(await page.locator('html').getAttribute('lang'),'en-US');await page.getByRole('button',{name:'PT-BR'}).click();await page.getByRole('heading',{name:'Experiência e formação'}).waitFor();assert.equal(await page.locator('html').getAttribute('lang'),'pt-BR');assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'recruiter overflow');assert.equal(errors.length,0,errors.join('; '));
+  await page.locator('.liquid-recruiter').waitFor();assert.equal(await page.locator('.liquid-cv-row').count(),6);
+  assert(await page.locator('.liquid-cv-evidence a[href="/opslens/?lang=pt"]').isVisible());
+  assert(await page.locator('.liquid-cv-evidence a[href="/jogar/?lang=pt"]').isVisible());
+  assert.equal(await page.locator('.liquid-cv-art .liquid-gl.ready').count(),0,'reduced motion recruiter');
+  await page.screenshot({path:'snapshots-next/recruiter-liquid-'+width+'.png',fullPage:true,animations:'disabled'});
+  await page.emulateMedia({media:'print',reducedMotion:'reduce'});
+  assert(!(await page.locator('.liquid-cv-art').isVisible()),'print excludes decorative canvas');
+  assert(!(await page.locator('.liquid-cv-header').isVisible()),'print excludes navigation');
+  assert(await page.getByRole('heading',{name:'Experiência e formação'}).isVisible());
+  assert(await page.getByRole('heading',{name:'Competências demonstradas'}).isVisible());
+  if(width===1440)await page.pdf({path:'snapshots-next/recruiter-print.pdf',format:'A4',printBackground:false});
+  await page.emulateMedia({media:'screen',reducedMotion:'reduce'});
+
   for(const [route,heading] of [['/cases/','Code with'],['/opslens/','OpsLens.'],['/jogar/','BlohshBlast.']]){const r=await page.goto(origin+route+'?lang=en');assert(r?.ok(),route);await page.waitForFunction(()=>document.documentElement.lang==='en-US');assert((await page.locator('main h1').innerText()).replace(/\s+/g,'').includes(heading.replace(/\s+/g,'')),route+' English heading');assert(await page.getByRole('button',{name:'EN-US'}).first().isVisible());assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),route+' English overflow');await page.screenshot({path:'snapshots-next/en-'+route.replaceAll('/','')+'-'+width+'.png',fullPage:true,animations:'disabled'});await page.getByRole('button',{name:'PT-BR'}).first().click();await page.waitForFunction(()=>document.documentElement.lang==='pt-BR');}
   await page.goto(origin+'/opslens/?lang=en');await page.getByRole('button',{name:'Send: Normal operation'}).waitFor();
   await page.goto(origin+'/jogar/?lang=en');await page.getByRole('button',{name:/START DEMO/}).click();await page.locator('.playable-frame').waitFor();assert((await page.locator('.playable-frame').getAttribute('src'))?.includes('index-en.html'));const frame=page.frameLocator('.playable-frame');await frame.locator('html[lang="en-US"]').waitFor();await frame.locator('.phase3-menu-card').waitFor({timeout:15000});assert((await frame.locator('.phase3-menu-card').innerText()).includes('GAME MODES')||(await frame.locator('.phase3-menu-card').innerText()).includes('Choose your mode'));assert.equal(errors.length,0,errors.join('; '));
