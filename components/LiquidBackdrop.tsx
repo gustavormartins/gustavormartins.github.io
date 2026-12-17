@@ -18,8 +18,8 @@ function makeLoop(rx:number, ry:number, twist:number) {
 }
 
 function makeFold() {
-  const points = [[2.4,5.2,.2],[.4,4.8,-.35],[-1.1,3.5,.1],[-1.7,1.9,.55],
-    [-.7,.5,.65],[-1.85,-.7,.2],[-2.9,-2.25,-.35],[-2.35,-4.2,-.1],
+  const points = [[2.4,5.2,.2],[.4,4.8,-.35],[-1.05,3.5,.1],[-1.45,2.0,.55],
+    [-.95,.55,.75],[-1.85,-.95,.2],[-2.75,-2.4,-.35],[-2.35,-4.2,-.1],
     [-.45,-5.25,.35],[1.85,-4.4,.1],[2.35,-2.65,-.5],[1.05,-1.1,-.65],
     [1.8,.5,-.15],[3.0,2.3,.4],[3.45,4.1,.35]];
   return new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],p[1],p[2])),true,'centripetal');
@@ -90,17 +90,17 @@ export function LiquidBackdrop({paused,variant='hero'}:{paused:boolean;variant?:
     }
     panel(0xf9ffe9,9,2.5,12,new THREE.Vector3(-5,4,7));
     panel(0xffffff,7,1.1,11,new THREE.Vector3(5,-2,6));
-    panel(0x63ff05,10,4,10,new THREE.Vector3(-6,-3,2));
-    panel(0x09b32e,5,3,9,new THREE.Vector3(5,4,-3));
+    panel(0x63ff05,14,4,10,new THREE.Vector3(-6,-3,2));
+    panel(0x09b32e,8,3,9,new THREE.Vector3(5,4,-3));
     const pmrem=new THREE.PMREMGenerator(renderer);
     const env=pmrem.fromScene(room,.04);
     scene.environment=env.texture;
     const mat=new THREE.MeshPhysicalMaterial({
-      color:0x12641f,metalness:.64,roughness:.12,
+      color:0x07431a,metalness:.79,roughness:.075,
       clearcoat:1,clearcoatRoughness:.035,
-      transmission:.2,thickness:1.65,ior:1.47,
+      transmission:.27,thickness:1.65,ior:1.47,
       attenuationColor:new THREE.Color('#44ff0e'),attenuationDistance:2.6,
-      envMapIntensity:2.15,side:THREE.FrontSide
+      envMapIntensity:2.65,side:THREE.FrontSide
     });
     const rim=new THREE.DirectionalLight(0xbaff71,2.1);
     rim.position.set(-5,4,4);scene.add(rim);

@@ -169,3 +169,26 @@ html:has(.liquid-site){scroll-padding-top:0}
 }
 @media(max-width:480px){.liquid-header{padding:0 16px}.liquid-brand>span:first-child{font-size:18px!important}.liquid-controls{gap:8px}.liquid-menu-button{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.liquid-menu-links a,.liquid-work,.liquid-header{transition:none!important}}
+
+/* Correct inherited full-screen headline styles on compact identity/social links. */
+.liquid-menu .liquid-menu-brand{font:400 12px/1.28 var(--mono);letter-spacing:0;gap:0;white-space:nowrap}
+.liquid-menu .liquid-menu-brand b{font:700 34px/1.28 var(--display);letter-spacing:-.05em}
+.liquid-menu .liquid-menu-brand span{font:400 12px/1.28 var(--mono);letter-spacing:0;margin-left:0}
+.liquid-menu .liquid-menu-social{color:#a8b3a6;font:400 14px/1.28 var(--mono);letter-spacing:0;gap:8px}
+.liquid-menu .liquid-menu-social a{font:inherit;letter-spacing:0;color:inherit}
+.liquid-menu .liquid-menu-social a:hover,.liquid-menu .liquid-menu-social a:focus-visible{color:#39ff14}
+.liquid-menu .liquid-menu-foot{color:#a8b3a6;letter-spacing:0;font:400 12px/1.28 var(--mono)}
+.liquid-menu-links a[aria-current=location]{color:#39ff14}
+.liquid-menu-close{position:relative;z-index:2;text-shadow:0 1px 5px #050807}
+@media(min-width:901px){
+ .liquid-menu-links{margin-top:0;position:absolute;top:23%;left:5.9722%;margin-left:0}
+ .liquid-menu-social{position:absolute;top:83.8889%;left:9.1667%;margin:0}
+ .liquid-menu-foot{position:absolute;top:94.7778%;left:40px;margin:0}
+ .liquid-menu-top{padding:30px 40px 0}
+ .liquid-menu-brand span{position:absolute;left:101px;top:45px}
+}
+@media(max-width:900px){
+ .liquid-menu .liquid-menu-brand b{font-size:27px}
+ .liquid-menu .liquid-menu-social{font-size:11px}
+ .liquid-menu .liquid-menu-foot{font-size:10px}
+}

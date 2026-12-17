@@ -67,7 +67,7 @@ export function LiquidPortfolio({animatedLogo}:{animatedLogo:boolean}){
     <header className="liquid-menu-top"><a href="#inicio" className="liquid-menu-brand" onClick={()=>setMenu(false)}><b>gm_</b><span>GUSTAVO MARTINS / BLOHSH</span></a><button className="liquid-menu-close" type="button" onClick={()=>setMenu(false)}>{labels.close.toUpperCase()} ×</button></header>
     <motion.nav className="liquid-menu-links" aria-label={labels.menu} initial="closed" animate="open" exit="closed" variants={{closed:{},open:{transition:{staggerChildren:motionDisabled?0:.065,delayChildren:motionDisabled?0:.06}}}}>
       {[[locale==='pt'?'Início':'Home','#inicio'],[labels.projects,'#trabalhos'],[labels.about,'#sobre'],[labels.contact,'#contato']].map(([label,href],i)=>
-        <motion.a key={href} href={href} onClick={()=>setMenu(false)} variants={{closed:{y:motionDisabled?0:24,opacity:0},open:{y:0,opacity:1,transition:{duration:motionDisabled?0:.32,ease:[.22,1,.36,1]}}}}><small>0{i+1}</small><span>{label}.</span></motion.a>)}
+        <motion.a key={href} href={href} aria-current={href==='#trabalhos'&&lightNav?'location':undefined} onClick={()=>setMenu(false)} variants={{closed:{y:motionDisabled?0:24,opacity:0},open:{y:0,opacity:1,transition:{duration:motionDisabled?0:.32,ease:[.22,1,.36,1]}}}}><small>0{i+1}</small><span>{label}.</span></motion.a>)}
     </motion.nav>
     <div className="liquid-menu-social"><a href="https://github.com/gustavormartins">GITHUB</a><span>/</span><a href="https://www.linkedin.com/in/gustavoromaomartins2005/">LINKEDIN</a><span>/</span><a href={'/recrutador/?lang='+locale} onClick={()=>setMenu(false)}>{labels.resume.toUpperCase()}</a></div>
     <small className="liquid-menu-foot">BLOHSH — DIGITAL IDENTITY</small>
