@@ -22,7 +22,7 @@ function makeFold() {
     [-.7,.5,.65],[-1.85,-.7,.2],[-2.9,-2.25,-.35],[-2.35,-4.2,-.1],
     [-.45,-5.25,.35],[1.85,-4.4,.1],[2.35,-2.65,-.5],[1.05,-1.1,-.65],
     [1.8,.5,-.15],[3.0,2.3,.4],[3.45,4.1,.35]];
-  return new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)),true,'centripetal');
+  return new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],p[1],p[2])),true,'centripetal');
 }
 
 // Vary the circular section along the spline to model a polished organic
@@ -108,11 +108,11 @@ export function LiquidBackdrop({paused,variant='hero'}:{paused:boolean;variant?:
     const group=new THREE.Group();scene.add(group);
     const meshes=[
       new THREE.Mesh(sweptGeometry(makeLoop(2.9,2.35,.2),.79,.8),mat),
-      new THREE.Mesh(sweptGeometry(makeLoop(2.05,1.65,1.8),.76,1.6),mat),
+      new THREE.Mesh(sweptGeometry(makeLoop(2.3,1.85,1.8),.76,1.6),mat),
       new THREE.Mesh(sweptGeometry(makeFold(),.84,2.1),mat)
     ];
     meshes.forEach(m=>group.add(m));
-    const placements=[[-.19,.93,-.28],[-.19,.09,.2],[1.08,.48,-.09]];
+    const placements=[[.045,.96,-.28],[.015,.12,.2],[.93,.48,-.09]];
     let raf=0,frames=0,visible=true,lost=false;
     let targetX=0,targetY=0,x=0,y=0;
     const clock=new THREE.Clock();
