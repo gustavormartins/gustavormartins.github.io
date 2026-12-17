@@ -20,7 +20,16 @@ if(logoPresent){
 try {
  const gpu=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
  const gp=await gpu.newPage();const gpuErrors=[];gp.on('pageerror',e=>gpuErrors.push(e.message));
- await gp.goto(origin);await gp.locator('.liquid-site[data-hydrated="true"]').waitFor();await gp.locator('.liquid-gl.ready[data-geometry="swept-mesh"]').waitFor({timeout:20000});assert(Number(await gp.locator('.liquid-gl').getAttribute('data-vertices'))>10000,'actual 3D mesh geometry');await gp.waitForFunction(()=>Number(document.querySelector('.liquid-gl')?.dataset.frames)>=30,{},{timeout:20000});
+ await gp.goto(origin);await gp.locator('.liquid-site[data-hydrated="true"]').waitFor();await gp.locator('.liquid-gl.ready[data-geometry="swept-mesh"]').waitFor({timeout:20000});assert(Number(await gp.locator('.liquid-gl').getAttribute('data-vertices'))>10000,'actual 3D mesh geometry');// CI uses SwiftShader, not a hardware GPU. Keep the full 30-frame requirement
+ // while allowing software rendering and collecting evidence if the scene stalls.
+ try {
+  await gp.waitForFunction(()=>Number(document.querySelector('.liquid-gl')?.dataset.frames)>=30,undefined,{timeout:90000,polling:250});
+ } catch(error) {
+  console.error('WebGL frame diagnostic',await gp.evaluate(()=>{const c=document.querySelector('.liquid-hero .liquid-gl');return {dataset:c?{...c.dataset}:null,visible:!document.hidden,viewport:[innerWidth,innerHeight],canvas:c?[c.width,c.height]:null}}),gpuErrors);
+  await gp.screenshot({path:'snapshots-next/webgl-frame-timeout.png'}).catch(()=>{});
+  throw error;
+ }
+ console.log('3D mesh rendered at least 30 frames under SwiftShader');
  if(logoPresent){await gp.locator('.liquid-logo video').waitFor();await gp.waitForFunction(()=>{const v=document.querySelector('.liquid-logo video');return v?.videoWidth===720&&v.videoHeight===720&&v.currentTime>0&&!v.paused},{},{timeout:15000});}
  await gp.screenshot({path:'snapshots-next/liquid-webgl.png',animations:'disabled'});
  await gp.getByRole('button',{name:'Pausar animação'}).click();await gp.locator('.liquid-gl.ready').waitFor({state:'hidden'});if(logoPresent)await gp.waitForFunction(()=>document.querySelector('.liquid-logo video')?.paused===true);
