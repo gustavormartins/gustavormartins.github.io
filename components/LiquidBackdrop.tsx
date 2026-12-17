@@ -14,7 +14,7 @@ type Engine = {
 };
 type EnvGenerator={fromScene:(scene:THREE.Scene,sigma?:number)=>{texture:THREE.Texture;dispose:()=>void};dispose:()=>void};
 
-export function LiquidBackdrop({paused,variant='hero'}:{paused:boolean;variant?:'hero'|'menu'}){
+export function LiquidBackdrop({paused,variant='hero'}:{paused:boolean;variant?:'hero'|'menu'|'projects'}){
  const canvasRef=useRef<HTMLCanvasElement>(null);
  const [ready,setReady]=useState(false);
  const [forceGL,setForceGL]=useState(false);
@@ -85,7 +85,7 @@ export function LiquidBackdrop({paused,variant='hero'}:{paused:boolean;variant?:
     const fill=new THREE.DirectionalLight(0x38ff0d,1.65);fill.position.set(6,-4,3);scene.add(fill);
     const group=new THREE.Group();scene.add(group);
     const meshes=geometries.map(g=>new THREE.Mesh(g,mat));meshes.forEach(m=>group.add(m));
-    const placements=[[.045,.96,-.28],[.015,.12,.2],[.93,.48,-.09]];
+    const placements=variant==='projects'?[[.25,.87,-.28],[.13,.15,.2],[.85,.55,-.09]]:[[.045,.96,-.28],[.015,.12,.2],[.93,.48,-.09]];
     const basePositions=meshes.map(()=>new THREE.Vector3());
     // One live scene, with four distinct depth/orientation compositions.
     const poses:Record<string,readonly number[]>={
@@ -93,7 +93,13 @@ export function LiquidBackdrop({paused,variant='hero'}:{paused:boolean;variant?:
      home:[-.10,.34,-.12,1.08,.12,-.20,.65],
      work:[.17,-.34,.19,.94,.38,.24,-.55],
      about:[-.24,.23,-.22,1.02,-.32,-.24,.85],
-     contact:[.26,.43,.25,.93,.25,.20,-.85]
+     contact:[.26,.43,.25,.93,.25,.20,-.85],
+     sales:[-.12,.32,-.16,1.08,.20,.12,.65],
+     opslens:[.20,-.28,.16,.94,.44,-.18,-.55],
+     blast:[-.22,.46,.26,1.04,.32,.26,.80],
+     salinha:[.26,-.42,-.20,.91,-.28,.15,-.65],
+     blohshos:[-.30,.15,.10,1.12,.12,-.30,.40],
+     replica:[.12,.54,-.30,.98,-.38,-.14,.95]
     };
     const pose=[...poses.none];let activePose='none',poseProgress=1;
     const quality=createAdaptiveQuality();let frames=0,visible=true,last=0,targetX=0,targetY=0,x=0,y=0;
@@ -115,6 +121,7 @@ export function LiquidBackdrop({paused,variant='hero'}:{paused:boolean;variant?:
     const onLost=(e:Event)=>{e.preventDefault();fail('webgl-context-lost')};
     canvas.addEventListener('webglcontextlost',onLost);cleanup.push(()=>canvas.removeEventListener('webglcontextlost',onLost));
     const menu=canvas.closest('.liquid-menu');
+    const projectStage=variant==='projects'?canvas.closest('.liquid-feature'):null;
     function draw(now:number){
      if(disposed||stopped)return;
      // The solid destination overlay hides the scene; do not spend GPU time behind it.
@@ -123,7 +130,7 @@ export function LiquidBackdrop({paused,variant='hero'}:{paused:boolean;variant?:
       if(last&&quality.sample(now-last))resize();
       const dt=last?Math.min((now-last)/1000,.12):1/60;last=now;const t=clock.getElapsedTime();
       x+=(targetX-x)*.045;y+=(targetY-y)*.045;
-      const requestedPose=menu?.getAttribute('data-route-preview')??'none';
+      const requestedPose=projectStage?.getAttribute('data-active-project')??menu?.getAttribute('data-route-preview')??'none';
       const nextPose=Object.hasOwn(poses,requestedPose)?requestedPose:'none';
       if(nextPose!==activePose){activePose=nextPose;poseProgress=0}
       const easing=1-Math.exp(-dt*8);poseProgress+=(1-poseProgress)*easing;
@@ -139,6 +146,7 @@ export function LiquidBackdrop({paused,variant='hero'}:{paused:boolean;variant?:
       });
       try{renderer.render(scene,camera)}catch{fail('render-failed');return}
       if(stopped||disposed)return;
+      if(projectStage){canvas.dataset.projectPose=activePose;canvas.dataset.projectPoseProgress=poseProgress.toFixed(3);canvas.dataset.projectPoseTransform=pose.map(v=>v.toFixed(2)).join(',')}
       if(menu){canvas.dataset.menuPose=activePose;canvas.dataset.menuPoseProgress=poseProgress.toFixed(3);canvas.dataset.menuPoseTransform=pose.map(v=>v.toFixed(2)).join(',')}
       if(++frames===1){canvas.dataset.rendered='true';canvas.dataset.geometry='swept-mesh';canvas.dataset.geometrySource='precompiled';canvas.dataset.vertices=String(geometries.reduce((n,g)=>n+g.getAttribute('position').count,0));canvas.dataset.startupMs=(performance.now()-started).toFixed(1);setReady(true)}
       if(frames%5===0){canvas.dataset.frames=String(frames);canvas.dataset.frameMs=quality.frameMs.toFixed(2);canvas.dataset.fps=(1000/Math.max(quality.frameMs,1)).toFixed(1)}
@@ -151,7 +159,7 @@ export function LiquidBackdrop({paused,variant='hero'}:{paused:boolean;variant?:
    }catch{fail(webgpu?'webgpu-init-failed':'webgl-or-mesh-init-failed')}
   }
   void start();
-  return()=>{disposed=true;release();for(const key of ['rendered','frames','geometry','geometrySource','vertices','engine','requestedEngine','quality','pixelRatio','transmissionScale','frameMs','fps','startupMs','fallbackReason','menuPose','menuPoseProgress','menuPoseTransform'])delete canvas.dataset[key]};
+  return()=>{disposed=true;release();for(const key of ['rendered','frames','geometry','geometrySource','vertices','engine','requestedEngine','quality','pixelRatio','transmissionScale','frameMs','fps','startupMs','fallbackReason','menuPose','menuPoseProgress','menuPoseTransform','projectPose','projectPoseProgress','projectPoseTransform'])delete canvas.dataset[key]};
  },[paused,variant,forceGL]);
  return <div className="liquid-backdrop" data-scene={variant} aria-hidden="true"><div className="liquid-art-poster"/><canvas key={forceGL?'webgl-fallback':'primary'} ref={canvasRef} className={ready?'liquid-gl ready':'liquid-gl'}/><div className="liquid-art-wash"/></div>
 }
