@@ -65,8 +65,9 @@ export function LiquidBackdrop({paused,variant='hero'}:{paused:boolean;variant?:
   const [ready,setReady]=useState(false);
   useEffect(()=>{
     setReady(false);
-    const canvas=canvasRef.current;
-    if(!canvas||paused||matchMedia('(max-width: 900px)').matches)return;
+    const currentCanvas=canvasRef.current;
+    if(!currentCanvas||paused||matchMedia('(max-width: 900px)').matches)return;
+    const canvas: HTMLCanvasElement = currentCanvas;
     let renderer:THREE.WebGLRenderer;
     try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'low-power'});}
     catch{return}
