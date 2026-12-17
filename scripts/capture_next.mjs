@@ -25,7 +25,26 @@ try {
  await gp.screenshot({path:'snapshots-next/liquid-webgl.png',animations:'disabled'});
  await gp.getByRole('button',{name:'Pausar animação'}).click();await gp.locator('.liquid-gl.ready').waitFor({state:'hidden'});if(logoPresent)await gp.waitForFunction(()=>document.querySelector('.liquid-logo video')?.paused===true);
  await gp.getByRole('button',{name:'Reproduzir animação'}).click();await gp.locator('.liquid-gl.ready[data-rendered="true"]').waitFor();if(logoPresent)await gp.waitForFunction(()=>document.querySelector('.liquid-logo video')?.paused===false);
- await gp.getByRole('button',{name:'Menu +',exact:true}).click();await gp.getByRole('dialog',{name:'Menu'}).waitFor();await gp.locator('#liquid-menu .liquid-gl[data-geometry="swept-mesh"]').waitFor({timeout:20000});assert(await gp.locator('.liquid-menu-social a').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)<=15),'compact social navigation');assert(await gp.locator('.liquid-menu-brand span').evaluate(el=>getComputedStyle(el).letterSpacing==='normal'||getComputedStyle(el).letterSpacing==='0px'),'brand letter spacing');await gp.screenshot({path:'snapshots-next/figma-fullscreen-menu-1440.png',animations:'disabled'});await gp.keyboard.press('Escape');await gp.locator('#liquid-menu').waitFor({state:'detached'});assert(await gp.getByRole('button',{name:'Menu +',exact:true}).evaluate(el=>document.activeElement===el));assert.equal(gpuErrors.length,0,gpuErrors.join('; '));await gpu.close();
+ await gp.getByRole('button',{name:'Menu +',exact:true}).click();await gp.getByRole('dialog',{name:'Menu'}).waitFor();await gp.locator('#liquid-menu .liquid-gl[data-geometry="swept-mesh"]').waitFor({timeout:20000});assert(await gp.locator('.liquid-menu-social a').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)<=15),'compact social navigation');assert(await gp.locator('.liquid-menu-brand span').evaluate(el=>getComputedStyle(el).letterSpacing==='normal'||getComputedStyle(el).letterSpacing==='0px'),'brand letter spacing');await gp.screenshot({path:'snapshots-next/figma-fullscreen-menu-1440.png',animations:'disabled'});
+ const menuDialog=gp.locator('#liquid-menu');
+ for(const id of ['github','linkedin','resume']){
+  const link=gp.locator('.liquid-menu-social a[data-destination="'+id+'"]');
+  await link.hover();
+  await gp.waitForFunction(id=>document.querySelector('#liquid-menu')?.getAttribute('data-social-preview')===id,id);
+  assert.equal(await menuDialog.locator('.liquid-menu-destination-mark[data-active=true]').getAttribute('data-destination'),id);
+  await gp.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.liquid-menu-destination-shade')).opacity)>=.95);
+  await gp.screenshot({path:'snapshots-next/menu-hover-'+id+'.png',animations:'disabled'});
+ }
+ await gp.locator('.liquid-menu-close').hover();
+ await gp.waitForFunction(()=>document.querySelector('#liquid-menu')?.getAttribute('data-social-preview')==='none');
+ await gp.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.liquid-menu-destination-shade')).opacity)===0);
+ assert.equal(await menuDialog.locator('.liquid-menu-destination-mark[data-active=true]').count(),0);
+ assert.equal(await menuDialog.locator('.liquid-gl[data-geometry="swept-mesh"]').count(),1,'3D scene preserved');
+ await gp.locator('.liquid-menu-social a[data-destination="github"]').focus();
+ await gp.waitForFunction(()=>document.querySelector('#liquid-menu')?.getAttribute('data-social-preview')==='github');
+ await gp.locator('.liquid-menu-close').focus();
+ await gp.waitForFunction(()=>document.querySelector('#liquid-menu')?.getAttribute('data-social-preview')==='none');
+await gp.keyboard.press('Escape');await gp.locator('#liquid-menu').waitFor({state:'detached'});assert(await gp.getByRole('button',{name:'Menu +',exact:true}).evaluate(el=>document.activeElement===el));assert.equal(gpuErrors.length,0,gpuErrors.join('; '));await gpu.close();
  const fallback=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'no-preference'});
  await fallback.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){if(type==='webgl'||type==='webgl2')return null;return original.call(this,type,...args)}});
  const fp=await fallback.newPage();await fp.goto(origin);await fp.locator('.liquid-site[data-hydrated="true"]').waitFor();await fp.locator('.liquid-hero h1').waitFor();assert.equal(await fp.locator('.liquid-gl.ready').count(),0);await fp.screenshot({path:'snapshots-next/liquid-fallback.png'});await fallback.close();

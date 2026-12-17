@@ -192,3 +192,27 @@ html:has(.liquid-site){scroll-padding-top:0}
  .liquid-menu .liquid-menu-social{font-size:11px}
  .liquid-menu .liquid-menu-foot{font-size:10px}
 }
+
+/* Liquid menu — destination reveal; the 3D scene stays mounted throughout. */
+.liquid-menu-destination{position:absolute;inset:0 0 0 54.5139%;z-index:0;pointer-events:none;overflow:hidden;isolation:isolate}
+.liquid-menu-destination-shade{position:absolute;inset:0;background:#050807;opacity:0;transition:opacity .35s cubic-bezier(.22,1,.36,1)}
+.liquid-menu:not([data-social-preview="none"]) .liquid-menu-destination-shade{opacity:.96}
+.liquid-menu-destination-mark{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transform:translateY(12px) scale(.94);transition:opacity .35s cubic-bezier(.22,1,.36,1),transform .35s cubic-bezier(.22,1,.36,1);color:#eff1e8}
+.liquid-menu-destination-mark[data-active=true]{opacity:1;transform:translateY(0) scale(1)}
+.liquid-menu-destination-mark svg{display:block;width:clamp(120px,18vw,260px);height:auto;filter:drop-shadow(0 0 24px #39ff1424)}
+.liquid-menu-top,.liquid-menu-links,.liquid-menu-social,.liquid-menu-foot{z-index:1}
+.liquid-menu .liquid-menu-social-item{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.liquid-menu .liquid-menu-social a{position:relative;display:inline-flex;align-items:center;gap:5px}
+.liquid-menu .liquid-menu-social a[data-preview=true]{color:#39ff14}
+.liquid-menu-social-mark{display:inline-grid;place-items:center;flex:none;width:14px;height:14px;opacity:0;transform:translateY(4px) scale(.8);transition:opacity .25s ease,transform .25s ease}
+.liquid-menu-social-mark svg{display:block;width:100%;height:100%}
+.liquid-menu-social a[data-preview=true] .liquid-menu-social-mark{opacity:1;transform:translateY(0) scale(1)}
+.liquid-menu[data-motion=off] .liquid-menu-destination-shade,.liquid-menu[data-motion=off] .liquid-menu-destination-mark,.liquid-menu[data-motion=off] .liquid-menu-social-mark{transition:none;transform:none}
+@media(max-width:900px){
+ .liquid-menu-destination{left:58%}
+ .liquid-menu-destination-mark svg{width:clamp(56px,19vw,170px)}
+ .liquid-menu .liquid-menu-social-item{gap:5px}
+ .liquid-menu .liquid-menu-social-mark{width:11px;height:11px}
+}
+@media(hover:none) and (pointer:coarse){.liquid-menu .liquid-menu-social-mark{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.liquid-menu-destination-shade,.liquid-menu-destination-mark,.liquid-menu-social-mark{transition:none!important;transform:none!important}}
