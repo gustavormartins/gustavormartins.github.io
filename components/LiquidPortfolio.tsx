@@ -9,6 +9,8 @@ import { LiquidBackdrop } from './LiquidBackdrop';
 import { MenuDestinationIcon, type MenuDestination } from './MenuDestinationIcon';
 
 type Locale = 'pt' | 'en';
+type RouteDestination = 'home' | 'work' | 'about' | 'contact';
+type MenuPreview = MenuDestination | RouteDestination;
 export type LiquidView = 'home' | 'work' | 'about' | 'contact' | 'case' | 'menu';
 type Copy = { category:string; title:[string,string]; description:string; status:string; evidence:string; limitation:string; labels:string[] };
 type Project = { id:string; name:string; color:string; cover:string; accent:string; tech:string; pt:Copy; en:Copy; film?:string; demo?:string; repo?:string; caseHref?:string };
@@ -30,11 +32,19 @@ export function LiquidPortfolio({animatedLogo=false,view='home',projectId}:{anim
  const router=useRouter();const menu=view==='menu';
  const initialProject=Math.max(0,projects.findIndex(p=>p.id===projectId));
  const [locale,setLocale]=useState<Locale>(initialLocale),[active,setActive]=useState(initialProject),[paused,setPaused]=useState(false),[film,setFilm]=useState(false);
- const [hoverDestination,setHoverDestination]=useState<MenuDestination|null>(null);
- const [focusDestination,setFocusDestination]=useState<MenuDestination|null>(null);
- const destination=hoverDestination??focusDestination;
+ const [hoverDestination,setHoverDestination]=useState<MenuPreview|null>(null);
+ const [focusDestination,setFocusDestination]=useState<MenuPreview|null>(null);
+ const preview=hoverDestination??focusDestination;
+ const destination=preview==='github'||preview==='linkedin'||preview==='resume'?preview:null;
+ const routePreview=preview==='home'||preview==='work'||preview==='about'||preview==='contact'?preview:null;
  const [hydrated,setHydrated]=useState(false);const [reduced,setReduced]=useState(false);const rootRef=useRef<HTMLDivElement>(null);const videoRef=useRef<HTMLVideoElement>(null);const heroRef=useRef<HTMLElement>(null);const menuRef=useRef<HTMLDivElement>(null);const menuTrigger=useRef<HTMLButtonElement>(null);const [returnPath,setReturnPath]=useState('/');
  const project=projects[active],copy=project[locale],labels=ui[locale];
+ const mainDestinations:{id:RouteDestination;label:string;href:string;detail:string}[]=[
+  {id:'home',label:locale==='pt'?'Início':'Home',href:'/',detail:'BLOHSH / DIGITAL IDENTITY'},
+  {id:'work',label:labels.projects,href:'/work/',detail:locale==='pt'?'06 / TRABALHOS SELECIONADOS':'06 / SELECTED WORK'},
+  {id:'about',label:labels.about,href:'/about/',detail:'GUSTAVO MARTINS / SOFTWARE'},
+  {id:'contact',label:labels.contact,href:'/contact/',detail:locale==='pt'?'VAMOS CONVERSAR':'LET’S TALK'}
+ ];
  useEffect(()=>{const media=window.matchMedia('(prefers-reduced-motion: reduce)');const sync=()=>setReduced(media.matches);sync();setHydrated(true);media.addEventListener('change',sync);return()=>media.removeEventListener('change',sync)},[]);
  const motionDisabled=!hydrated||paused||reduced;
  useEffect(()=>{
@@ -85,22 +95,30 @@ export function LiquidPortfolio({animatedLogo=false,view='home',projectId}:{anim
  const style={'--work-color':project.color,'--cover-color':project.cover,'--cover-accent':project.accent} as CSSProperties;
  return <div className="liquid-site liquid-routed" data-view={view} data-motion={motionDisabled?"off":"on"} data-hydrated={hydrated?"true":"false"} ref={rootRef} style={style}>
   {!menu&&<a className="skip" href="#conteudo">{labels.skip}</a>}
-  {!menu&&<header className="liquid-header" data-tone={lightNav&&!menu?"light":"dark"} data-menu={menu?"open":"closed"} inert={menu}><Link href={localized("/")} className="liquid-brand" aria-label="Gustavo Martins Dev — Blohsh"><span>GM_  /  BLOHSH</span></Link><nav className="liquid-desktop" aria-label={labels.menu}><Link href={localized("/work/")}>{labels.projects}</Link><Link href={localized("/about/")}>{labels.about}</Link><Link href={localized("/recrutador/")}>{labels.resume}</Link></nav><div className="liquid-controls"><div className="liquid-lang" aria-label="Language / Idioma"><button type="button" aria-pressed={locale==='pt'} onClick={()=>language('pt')}>PT-BR</button><button type="button" aria-pressed={locale==='en'} onClick={()=>language('en')}>EN-US</button></div><button ref={menuTrigger} className="liquid-menu-button" type="button" aria-expanded={menu} aria-controls={menu?"liquid-menu":undefined} onClick={openMenu}>{menu?labels.close+' ×':labels.menu+' +'}</button></div></header>}
+  {!menu&&<header className="liquid-header" data-tone={lightNav&&!menu?"light":"dark"} data-menu={menu?"open":"closed"} inert={menu}><Link href={localized("/")} className="liquid-brand" aria-label="Gustavo Martins Dev — Blohsh"><span>GM_  /  BLOHSH</span></Link><nav className="liquid-desktop" aria-label={labels.menu}><Link href={localized("/work/")}>{labels.projects}</Link><Link href={localized("/about/")}>{labels.about}</Link></nav><div className="liquid-controls"><div className="liquid-lang" aria-label="Language / Idioma"><button type="button" aria-pressed={locale==='pt'} onClick={()=>language('pt')}>PT-BR</button><button type="button" aria-pressed={locale==='en'} onClick={()=>language('en')}>EN-US</button></div><button ref={menuTrigger} className="liquid-menu-button" type="button" aria-expanded={menu} aria-controls={menu?"liquid-menu":undefined} onClick={openMenu}>{menu?labels.close+' ×':labels.menu+' +'}</button></div></header>}
   <AnimatePresence>
-   {menu&&<motion.div key="fullscreen-menu" ref={menuRef} id="liquid-menu" className="liquid-menu" data-social-preview={destination??"none"} data-motion={motionDisabled?"off":"on"} role="dialog" aria-modal="true" aria-label={labels.menu}
+   {menu&&<motion.div key="fullscreen-menu" ref={menuRef} id="liquid-menu" className="liquid-menu" data-social-preview={destination??"none"} data-route-preview={routePreview??"none"} data-motion={motionDisabled?"off":"on"} role="dialog" aria-modal="true" aria-label={labels.menu}
     initial={false} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:motionDisabled?0:.5,ease:[.22,1,.36,1]}}>
     <motion.div className="liquid-menu-sculpture" aria-hidden="true" initial={motionDisabled?false:{x:'8%',opacity:0}} animate={{x:0,opacity:1}} exit={{opacity:0}} transition={{duration:motionDisabled?0:.5}}>
       <LiquidBackdrop paused={motionDisabled} variant="menu"/>
     </motion.div>
     <div className="liquid-menu-panel"/>
+    <div className="liquid-menu-route-overlay" aria-hidden="true">
+     {mainDestinations.map((item,i)=><div key={item.id} className="liquid-menu-route-mark" data-route={item.id} data-active={routePreview===item.id?'true':'false'}>
+      <span className="liquid-menu-route-number">0{i+1}</span><div className="liquid-menu-route-caption"><span>{item.detail}</span><strong>{item.label}.</strong></div>
+     </div>)}
+    </div>
     <div className="liquid-menu-destination" aria-hidden="true">
       <div className="liquid-menu-destination-shade"/>
       {(["github","linkedin","resume"] as const).map((id)=><div key={id} className="liquid-menu-destination-mark" data-destination={id} data-active={destination===id?"true":"false"}><MenuDestinationIcon destination={id}/></div>)}
     </div>
     <header className="liquid-menu-top"><Link href={localized("/")} className="liquid-menu-brand"><b>gm_</b><span>GUSTAVO MARTINS / BLOHSH</span></Link><button className="liquid-menu-close" type="button" onClick={closeMenu}>{labels.close.toUpperCase()} ×</button></header>
     <motion.nav className="liquid-menu-links" aria-label={labels.menu} initial="closed" animate="open" exit="closed" variants={{closed:{},open:{transition:{staggerChildren:motionDisabled?0:.065,delayChildren:motionDisabled?0:.06}}}}>
-      {[[locale==='pt'?'Início':'Home','/'],[labels.projects,'/work/'],[labels.about,'/about/'],[labels.contact,'/contact/']].map(([label,href],i)=>
-        <motion.a key={href} href={localized(href)} variants={{closed:{y:motionDisabled?0:24,opacity:0},open:{y:0,opacity:1,transition:{duration:motionDisabled?0:.32,ease:[.22,1,.36,1]}}}}><small>0{i+1}</small><span>{label}.</span></motion.a>)}
+      {mainDestinations.map((item,i)=>
+        <motion.a key={item.id} href={localized(item.href)} data-route={item.id} data-preview={routePreview===item.id?'true':'false'}
+         onPointerEnter={e=>{if(e.pointerType!=='touch')setHoverDestination(item.id)}} onPointerLeave={()=>setHoverDestination(null)}
+         onFocus={()=>setFocusDestination(item.id)} onBlur={()=>setFocusDestination(null)}
+         variants={{closed:{y:motionDisabled?0:24,opacity:0},open:{y:0,opacity:1,transition:{duration:motionDisabled?0:.32,ease:[.22,1,.36,1]}}}}><small>0{i+1}</small><span className="liquid-menu-route-label">{item.label}.<i aria-hidden="true">↗</i></span></motion.a>)}
     </motion.nav>
     <div className="liquid-menu-social">
       {([{id:'github',label:'GITHUB',href:'https://github.com/gustavormartins'},{id:'linkedin',label:'LINKEDIN',href:'https://www.linkedin.com/in/gustavoromaomartins2005/'},{id:'resume',label:labels.resume.toUpperCase(),href:'/recrutador/?lang='+locale}] as {id:MenuDestination;label:string;href:string}[]).map((item,i)=><span className="liquid-menu-social-item" key={item.id}>
