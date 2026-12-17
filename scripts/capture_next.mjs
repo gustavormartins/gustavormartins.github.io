@@ -65,6 +65,21 @@ await gp.keyboard.press('Escape');await gp.waitForURL(u=>u.pathname==='/');await
  await ng.locator('.liquid-gl.ready[data-engine="webgl"][data-requested-engine="webgpu"]').waitFor({timeout:90000});
  assert.equal(await ng.locator('.liquid-gl').getAttribute('data-fallback-reason'),'webgpu-unavailable');
  await noGpu.close();
+ // Exercise the opt-in on the actual CI browser as well. Native WebGPU may
+ // be unavailable on a headless software renderer; fallback is valid but
+ // never mislabeled as a native WebGPU benchmark.
+ const experiment=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
+ const xp=await experiment.newPage();
+ await xp.goto(origin+'/?engine=webgpu');
+ await xp.locator('.liquid-gl.ready[data-requested-engine="webgpu"]').waitFor({timeout:90000});
+ await xp.waitForFunction(()=>Number(document.querySelector('.liquid-gl')?.dataset.frames)>=30,undefined,{timeout:90000,polling:250});
+ const experimentalMetrics=await xp.locator('.liquid-gl').evaluate(el=>({...el.dataset}));
+ assert(['webgpu','webgl'].includes(experimentalMetrics.engine));
+ if(experimentalMetrics.engine==='webgl')assert(experimentalMetrics.fallbackReason,'fallback reason recorded');
+ console.log('EXPERIMENTAL WEBGPU RESULT (CI browser)',experimentalMetrics);
+ await xp.screenshot({path:'snapshots-next/liquid-experimental-'+experimentalMetrics.engine+'.png',animations:'disabled'});
+ await experiment.close();
+
  // Test the actual unavailable-WebGL path on desktop, not only the mobile breakpoint.
  for(const width of [1440,390]){
   const fallback=await browser.newContext({viewport:{width,height:900},reducedMotion:'no-preference'});

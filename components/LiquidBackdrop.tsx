@@ -23,14 +23,15 @@ export function LiquidBackdrop({paused,variant='hero'}:{paused:boolean;variant?:
   const currentCanvas=canvasRef.current;
   if(!currentCanvas||paused||matchMedia('(max-width: 900px)').matches)return;
   const canvas:HTMLCanvasElement=currentCanvas;
-  let disposed=false,raf=0;
+  let disposed=false,stopped=false,raf=0;
   const cleanup:(()=>void)[]=[];
   const release=()=>{cancelAnimationFrame(raf);for(const fn of cleanup.splice(0).reverse()){try{fn()}catch{}}};
   const started=performance.now();
   const requested=new URLSearchParams(location.search).get('engine')==='webgpu';
   const webgpu=requested&&!forceGL&&'gpu' in navigator&&Boolean((navigator as Navigator & {gpu?:unknown}).gpu);
   function fail(reason:string){
-   if(disposed)return;
+   if(disposed||stopped)return;
+   stopped=true;
    setReady(false);delete canvas.dataset.rendered;canvas.dataset.fallbackReason=reason;
    release();
    // WebGPU and WebGL require different canvas contexts. Remount a fresh canvas.
@@ -41,12 +42,12 @@ export function LiquidBackdrop({paused,variant='hero'}:{paused:boolean;variant?:
    try{
     // The WebGPU bundle is loaded only for an explicit opt-in, never the default.
     if(webgpu){
-     const GPU=await import('three/webgpu');if(disposed)return;
+     const GPU=await import('three/webgpu');if(disposed||stopped)return;
      const gpu=new GPU.WebGPURenderer({canvas,antialias:true,alpha:false,powerPreference:'low-power'});
      // Register disposal before awaiting initialization, and also dispose if
      // navigation happens during the init promise.
      cleanup.push(()=>gpu.dispose());
-     await gpu.init();if(disposed){gpu.dispose();return}
+     await gpu.init();if(disposed||stopped){gpu.dispose();return}
      if(!(gpu as unknown as {backend?:{isWebGPUBackend?:boolean}}).backend?.isWebGPUBackend)throw Error('Native WebGPU unavailable');
      gpu.outputColorSpace=THREE.SRGBColorSpace;gpu.toneMapping=THREE.ACESFilmicToneMapping;gpu.toneMappingExposure=1.32;
      gpu.onDeviceLost=()=>fail('webgpu-device-lost');
@@ -62,7 +63,7 @@ export function LiquidBackdrop({paused,variant='hero'}:{paused:boolean;variant?:
     canvas.dataset.requestedEngine=requested?'webgpu':'webgl';
     if(requested&&!webgpu)canvas.dataset.fallbackReason=forceGL?'webgpu-init-or-render-failed':'webgpu-unavailable';
     const geometries=await loadLiquidGeometries();
-    if(disposed){geometries.forEach(g=>g.dispose());return}
+    if(disposed||stopped){geometries.forEach(g=>g.dispose());return}
     cleanup.push(()=>geometries.forEach(g=>g.dispose()));
     const scene=new THREE.Scene();scene.background=new THREE.Color('#050807');
     const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,0,15);camera.lookAt(0,0,0);
@@ -105,7 +106,7 @@ export function LiquidBackdrop({paused,variant='hero'}:{paused:boolean;variant?:
     canvas.addEventListener('webglcontextlost',onLost);cleanup.push(()=>canvas.removeEventListener('webglcontextlost',onLost));
     const menu=canvas.closest('.liquid-menu');
     function draw(now:number){
-     if(disposed)return;
+     if(disposed||stopped)return;
      // The solid destination overlay hides the scene; do not spend GPU time behind it.
      const concealed=menu&&menu.getAttribute('data-social-preview')!=='none'&&Number(getComputedStyle(menu.querySelector('.liquid-menu-destination-shade')!).opacity)>=.95;
      if(visible&&!document.hidden&&!concealed){
@@ -114,6 +115,7 @@ export function LiquidBackdrop({paused,variant='hero'}:{paused:boolean;variant?:
       x+=(targetX-x)*.045;y+=(targetY-y)*.045;group.rotation.y=x*.05;group.rotation.x=-y*.035;
       meshes.forEach((m,i)=>{m.rotation.z=placements[i][2]+Math.sin(t*.42+i)*.055+x*.022;m.rotation.y=(i===2?-.16:.18)+Math.sin(t*.31+i)*.11;m.rotation.x=(i===0?.26:-.13)+Math.cos(t*.29+i)*.06;m.scale.set(1+Math.sin(t*.38+i)*.025,1+Math.cos(t*.34+i)*.025,1)});
       try{renderer.render(scene,camera)}catch{fail('render-failed');return}
+      if(stopped||disposed)return;
       if(++frames===1){canvas.dataset.rendered='true';canvas.dataset.geometry='swept-mesh';canvas.dataset.geometrySource='precompiled';canvas.dataset.vertices=String(geometries.reduce((n,g)=>n+g.getAttribute('position').count,0));canvas.dataset.startupMs=(performance.now()-started).toFixed(1);setReady(true)}
       if(frames%5===0){canvas.dataset.frames=String(frames);canvas.dataset.frameMs=quality.frameMs.toFixed(2);canvas.dataset.fps=(1000/Math.max(quality.frameMs,1)).toFixed(1)}
      }else if(last){last=0;quality.resetTiming()}
