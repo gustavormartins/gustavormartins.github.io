@@ -86,6 +86,16 @@ export function LiquidBackdrop({paused,variant='hero'}:{paused:boolean;variant?:
     const group=new THREE.Group();scene.add(group);
     const meshes=geometries.map(g=>new THREE.Mesh(g,mat));meshes.forEach(m=>group.add(m));
     const placements=[[.045,.96,-.28],[.015,.12,.2],[.93,.48,-.09]];
+    const basePositions=meshes.map(()=>new THREE.Vector3());
+    // One live scene, with four distinct depth/orientation compositions.
+    const poses:Record<string,readonly number[]>={
+     none:[0,0,0,1,0,0,0],
+     home:[-.10,.34,-.12,1.08,.12,-.20,.65],
+     work:[.17,-.34,.19,.94,.38,.24,-.55],
+     about:[-.24,.23,-.22,1.02,-.32,-.24,.85],
+     contact:[.26,.43,.25,.93,.25,.20,-.85]
+    };
+    const pose=[...poses.none];let activePose='none',poseProgress=1;
     const quality=createAdaptiveQuality();let frames=0,visible=true,last=0,targetX=0,targetY=0,x=0,y=0;
     const clock=new THREE.Clock();
     const resize=()=>{
@@ -97,7 +107,7 @@ export function LiquidBackdrop({paused,variant='hero'}:{paused:boolean;variant?:
      canvas.dataset.transmissionScale=renderer.transmissionResolutionScale?.toFixed(2)??'renderer-managed';
      camera.aspect=w/h;camera.updateProjectionMatrix();
      const halfH=Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.position.z,halfW=halfH*camera.aspect;
-     meshes.forEach((m,i)=>{const p=placements[i];m.position.set((p[0]*2-1)*halfW,(p[1]*2-1)*halfH,i===2?-.2:0);m.rotation.set(i===0?.26:-.13,i===2?-.16:.18,p[2])});
+     meshes.forEach((m,i)=>{const p=placements[i];basePositions[i].set((p[0]*2-1)*halfW,(p[1]*2-1)*halfH,i===2?-.2:0);m.position.copy(basePositions[i]);m.rotation.set(i===0?.26:-.13,i===2?-.16:.18,p[2])});
      if(variant==='menu'){group.scale.setScalar(.92);group.position.x=-.3}
     };
     const move=(e:PointerEvent)=>{targetX=(e.clientX/window.innerWidth-.5)*2;targetY=(e.clientY/window.innerHeight-.5)*2};
@@ -111,11 +121,25 @@ export function LiquidBackdrop({paused,variant='hero'}:{paused:boolean;variant?:
      const concealed=menu&&menu.getAttribute('data-social-preview')!=='none'&&Number(getComputedStyle(menu.querySelector('.liquid-menu-destination-shade')!).opacity)>=.95;
      if(visible&&!document.hidden&&!concealed){
       if(last&&quality.sample(now-last))resize();
-      last=now;const t=clock.getElapsedTime();
-      x+=(targetX-x)*.045;y+=(targetY-y)*.045;group.rotation.y=x*.05;group.rotation.x=-y*.035;
-      meshes.forEach((m,i)=>{m.rotation.z=placements[i][2]+Math.sin(t*.42+i)*.055+x*.022;m.rotation.y=(i===2?-.16:.18)+Math.sin(t*.31+i)*.11;m.rotation.x=(i===0?.26:-.13)+Math.cos(t*.29+i)*.06;m.scale.set(1+Math.sin(t*.38+i)*.025,1+Math.cos(t*.34+i)*.025,1)});
+      const dt=last?Math.min((now-last)/1000,.12):1/60;last=now;const t=clock.getElapsedTime();
+      x+=(targetX-x)*.045;y+=(targetY-y)*.045;
+      const requestedPose=menu?.getAttribute('data-route-preview')??'none';
+      const nextPose=Object.hasOwn(poses,requestedPose)?requestedPose:'none';
+      if(nextPose!==activePose){activePose=nextPose;poseProgress=0}
+      const easing=1-Math.exp(-dt*8);poseProgress+=(1-poseProgress)*easing;
+      pose.forEach((value,i)=>{pose[i]=THREE.MathUtils.lerp(value,poses[activePose][i],easing)});
+      group.rotation.set(-y*.035+pose[0],x*.05+pose[1],pose[2]);
+      group.scale.setScalar((variant==='menu'?.92:1)*pose[3]);
+      meshes.forEach((m,i)=>{
+       const direction=i===1?-1:1;
+       m.position.copy(basePositions[i]);m.position.x+=pose[4]*direction;m.position.y+=pose[5]*(i===2?-1:1);m.position.z+=pose[6]*(i===1?-.7:1);
+       m.rotation.z=placements[i][2]+Math.sin(t*.42+i)*.055+x*.022+pose[2]*direction;
+       m.rotation.y=(i===2?-.16:.18)+Math.sin(t*.31+i)*.11;m.rotation.x=(i===0?.26:-.13)+Math.cos(t*.29+i)*.06;
+       m.scale.set(1+Math.sin(t*.38+i)*.025,1+Math.cos(t*.34+i)*.025,1)
+      });
       try{renderer.render(scene,camera)}catch{fail('render-failed');return}
       if(stopped||disposed)return;
+      if(menu){canvas.dataset.menuPose=activePose;canvas.dataset.menuPoseProgress=poseProgress.toFixed(3);canvas.dataset.menuPoseTransform=pose.map(v=>v.toFixed(2)).join(',')}
       if(++frames===1){canvas.dataset.rendered='true';canvas.dataset.geometry='swept-mesh';canvas.dataset.geometrySource='precompiled';canvas.dataset.vertices=String(geometries.reduce((n,g)=>n+g.getAttribute('position').count,0));canvas.dataset.startupMs=(performance.now()-started).toFixed(1);setReady(true)}
       if(frames%5===0){canvas.dataset.frames=String(frames);canvas.dataset.frameMs=quality.frameMs.toFixed(2);canvas.dataset.fps=(1000/Math.max(quality.frameMs,1)).toFixed(1)}
      }else if(last){last=0;quality.resetTiming()}
@@ -127,7 +151,7 @@ export function LiquidBackdrop({paused,variant='hero'}:{paused:boolean;variant?:
    }catch{fail(webgpu?'webgpu-init-failed':'webgl-or-mesh-init-failed')}
   }
   void start();
-  return()=>{disposed=true;release();for(const key of ['rendered','frames','geometry','geometrySource','vertices','engine','requestedEngine','quality','pixelRatio','transmissionScale','frameMs','fps','startupMs','fallbackReason'])delete canvas.dataset[key]};
+  return()=>{disposed=true;release();for(const key of ['rendered','frames','geometry','geometrySource','vertices','engine','requestedEngine','quality','pixelRatio','transmissionScale','frameMs','fps','startupMs','fallbackReason','menuPose','menuPoseProgress','menuPoseTransform'])delete canvas.dataset[key]};
  },[paused,variant,forceGL]);
  return <div className="liquid-backdrop" data-scene={variant} aria-hidden="true"><div className="liquid-art-poster"/><canvas key={forceGL?'webgl-fallback':'primary'} ref={canvasRef} className={ready?'liquid-gl ready':'liquid-gl'}/><div className="liquid-art-wash"/></div>
 }
