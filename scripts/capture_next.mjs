@@ -40,6 +40,23 @@ try {
  await gp.getByRole('button',{name:'Reproduzir animação'}).click();await gp.locator('.liquid-gl.ready[data-rendered="true"]').waitFor();if(logoPresent)await gp.waitForFunction(()=>document.querySelector('.liquid-logo video')?.paused===false);
  await gp.getByRole('button',{name:'Menu +',exact:true}).click();await gp.waitForURL('**/menu/?*');await gp.getByRole('dialog',{name:'Menu'}).waitFor();assert.equal(await gp.locator('.liquid-hero').count(),0,'menu has no underlying home');await gp.locator('#liquid-menu .liquid-gl[data-geometry="swept-mesh"]').waitFor({timeout:20000});assert(await gp.locator('.liquid-menu-social a').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)<=15),'compact social navigation');assert(await gp.locator('.liquid-menu-brand span').evaluate(el=>getComputedStyle(el).letterSpacing==='normal'||getComputedStyle(el).letterSpacing==='0px'),'brand letter spacing');await gp.screenshot({path:'snapshots-next/figma-fullscreen-menu-1440.png',animations:'disabled'});
  const menuDialog=gp.locator('#liquid-menu');
+ const menuCanvas=menuDialog.locator('.liquid-gl');
+ const routeTransforms=new Set();
+ for(const id of ['home','work','about','contact']){
+  const link=gp.locator('.liquid-menu-links a[data-route="'+id+'"]');
+  await link.hover();
+  await gp.waitForFunction(id=>{const m=document.querySelector('#liquid-menu');const c=m?.querySelector('canvas');return m?.getAttribute('data-route-preview')===id&&c?.dataset.menuPose===id&&Number(c.dataset.menuPoseProgress)>=.9},id,{timeout:90000});
+  assert.equal(await menuDialog.locator('.liquid-menu-route-mark[data-active=true]').getAttribute('data-route'),id);
+  assert.equal(await link.getAttribute('data-preview'),'true');
+  routeTransforms.add(await menuCanvas.getAttribute('data-menu-pose-transform'));
+ }
+ assert.equal(routeTransforms.size,4,'four distinct live 3D transforms');
+ await gp.locator('.liquid-menu-close').hover();
+ await gp.waitForFunction(()=>{const m=document.querySelector('#liquid-menu');const c=m?.querySelector('canvas');return m?.getAttribute('data-route-preview')==='none'&&c?.dataset.menuPose==='none'&&Number(c.dataset.menuPoseProgress)>=.9},undefined,{timeout:90000});
+ await gp.locator('.liquid-menu-links a[data-route="work"]').focus();
+ await gp.waitForFunction(()=>document.querySelector('#liquid-menu')?.getAttribute('data-route-preview')==='work');
+ await gp.locator('.liquid-menu-close').focus();
+ await gp.waitForFunction(()=>document.querySelector('#liquid-menu')?.getAttribute('data-route-preview')==='none');
  for(const id of ['github','linkedin','resume']){
   const link=gp.locator('.liquid-menu-social a[data-destination="'+id+'"]');
   await link.hover();
