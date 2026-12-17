@@ -45,9 +45,27 @@ try {
  await gp.locator('.liquid-menu-close').focus();
  await gp.waitForFunction(()=>document.querySelector('#liquid-menu')?.getAttribute('data-social-preview')==='none');
 await gp.keyboard.press('Escape');await gp.locator('#liquid-menu').waitFor({state:'detached'});assert(await gp.getByRole('button',{name:'Menu +',exact:true}).evaluate(el=>document.activeElement===el));assert.equal(gpuErrors.length,0,gpuErrors.join('; '));await gpu.close();
- const fallback=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'no-preference'});
- await fallback.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){if(type==='webgl'||type==='webgl2')return null;return original.call(this,type,...args)}});
- const fp=await fallback.newPage();await fp.goto(origin);await fp.locator('.liquid-site[data-hydrated="true"]').waitFor();await fp.locator('.liquid-hero h1').waitFor();assert.equal(await fp.locator('.liquid-gl.ready').count(),0);await fp.screenshot({path:'snapshots-next/liquid-fallback.png'});await fallback.close();
+ // Test the actual unavailable-WebGL path on desktop, not only the mobile breakpoint.
+ for(const width of [1440,390]){
+  const fallback=await browser.newContext({viewport:{width,height:900},reducedMotion:'no-preference'});
+  await fallback.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){if(type==='webgl'||type==='webgl2'||type==='experimental-webgl')return null;return original.call(this,type,...args)}});
+  const fp=await fallback.newPage();const fallbackErrors=[];fp.on('pageerror',e=>fallbackErrors.push(e.message));
+  await fp.goto(origin);await fp.locator('.liquid-site[data-hydrated="true"]').waitFor();await fp.locator('.liquid-hero h1').waitFor();
+  const poster=fp.locator('.liquid-hero .liquid-art-poster');
+  assert(await poster.isVisible(),'fallback poster layer');
+  assert((await poster.evaluate(el=>getComputedStyle(el).backgroundImage)).includes('/assets/liquid-original.png'),'original poster URL');
+  assert.equal(await fp.locator('.liquid-gl.ready').count(),0);
+  if(artPresent){
+   const dimensions=await fp.evaluate(async()=>{const img=new Image();img.src='/assets/liquid-original.png';await img.decode();return [img.naturalWidth,img.naturalHeight]});
+   assert.deepEqual(dimensions,[1536,1024],'original poster decoded');
+  }
+  await fp.screenshot({path:'snapshots-next/liquid-fallback-'+width+'.png'});
+  await fp.getByRole('button',{name:'Menu +',exact:true}).click();await fp.getByRole('dialog',{name:'Menu'}).waitFor();
+  assert(await fp.locator('#liquid-menu .liquid-art-poster').isVisible(),'menu fallback layer');
+  assert.equal(await fp.locator('#liquid-menu .liquid-gl.ready').count(),0);
+  assert.equal(fallbackErrors.length,0,fallbackErrors.join('; '));
+  await fallback.close();
+ }
  for(const width of [1440,390,320]){
   const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});
   const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
