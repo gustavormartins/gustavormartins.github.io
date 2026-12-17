@@ -216,3 +216,30 @@ html:has(.liquid-site){scroll-padding-top:0}
 }
 @media(hover:none) and (pointer:coarse){.liquid-menu .liquid-menu-social-mark{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.liquid-menu-destination-shade,.liquid-menu-destination-mark,.liquid-menu-social-mark{transition:none!important;transform:none!important}}
+
+/* Route architecture: each document has a single page identity. */
+.liquid-routed{min-height:100svh}
+.liquid-routed[data-view=menu]{height:100svh;overflow:hidden}
+.liquid-routed[data-view=menu] .liquid-menu{overflow:auto}
+.liquid-routed[data-view=work] .liquid-header{background:var(--work-color)}
+.liquid-routed[data-view=case] .liquid-detail,.liquid-routed[data-view=about] .liquid-about,.liquid-routed[data-view=contact] .liquid-footer{min-height:100svh;padding-top:clamp(120px,15vh,180px);border-top:0}
+.liquid-routed[data-view=about] .liquid-about,.liquid-routed[data-view=contact] .liquid-footer{display:flex;flex-direction:column;justify-content:center}
+.liquid-routed[data-view=about] .liquid-about h2,.liquid-routed[data-view=contact] .liquid-footer h2{font-size:clamp(60px,9vw,132px);max-width:13ch;line-height:.96}
+.liquid-routed[data-view=about] .liquid-about a{width:fit-content}
+.liquid-case-back{display:inline-block;margin-bottom:28px;color:var(--acid);font:400 13px var(--mono);text-transform:uppercase}
+.liquid-routed[data-view=case] .liquid-detail h2{font-size:clamp(54px,8vw,114px)}
+.liquid-routed[data-view=case] .liquid-case-media{margin-top:38px}
+@keyframes liquid-route-arrival{from{opacity:.25;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes liquid-menu-route-arrival{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ .liquid-routed[data-motion=on]:not([data-view=home]) .liquid-route-content{animation:liquid-route-arrival .5s cubic-bezier(.22,1,.36,1) both}
+ .liquid-routed[data-motion=on][data-view=menu] .liquid-menu{animation:liquid-menu-route-arrival .5s ease both}
+}
+@media(min-width:901px) and (min-height:900px){
+ .liquid-routed[data-view=home] .liquid-hero{height:100svh;min-height:100svh}
+ .liquid-routed[data-view=work] .liquid-work{min-height:100svh}
+}
+@media(max-width:900px){
+ .liquid-routed[data-view=work] .liquid-work{padding-top:105px}
+ .liquid-routed[data-view=about] .liquid-about h2,.liquid-routed[data-view=contact] .liquid-footer h2{font-size:clamp(52px,11vw,86px)}
+}

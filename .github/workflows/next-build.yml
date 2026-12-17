@@ -14,6 +14,8 @@ on:
       - 'tsconfig.json'
       - 'next.config.ts'
       - 'scripts/prepare-next-assets.mjs'
+      - 'scripts/compile-liquid-mesh.mjs'
+      - 'scripts/test-liquid-performance.mjs'
       - 'scripts/capture_next.mjs'
       - 'scripts/test_opslens_live.mjs'
       - '.github/workflows/next-build.yml'
@@ -33,6 +35,8 @@ jobs:
         run: npm install --no-audit --no-fund --package-lock=false
       - name: Build Next.js static export
         run: npm run build
+      - name: Verify precompiled meshes and adaptive quality
+        run: node scripts/test-liquid-performance.mjs
       - name: Type-check TypeScript
         run: npm run typecheck
       - name: Verify privacy and exported pages
@@ -40,6 +44,11 @@ jobs:
         run: |
           set -euo pipefail
           test -s out/index.html
+          test -s out/menu/index.html
+          test -s out/work/index.html
+          test -s out/about/index.html
+          test -s out/contact/index.html
+          for project in sales opslens blast salinha blohshos replica; do test -s "out/work/$project/index.html"; done
           test -s out/cases/index.html
           test -s out/recrutador/index.html
           test -s out/jogar/index.html
@@ -54,6 +63,7 @@ jobs:
           fi
           test -s out/assets/projects/blohshblast-gameplay.png
           test -s out/assets/blohsh-logo.png
+          test -s out/assets/liquid-mesh-v1.bin
           if grep -R -Ei 'Lista.de.Casa|Lista-de-Casa|para-a-bia' out/index.html out/cases/index.html out/recrutador/index.html out/opslens/index.html; then
             echo "Personal project leaked into public Next.js pages."
             exit 1

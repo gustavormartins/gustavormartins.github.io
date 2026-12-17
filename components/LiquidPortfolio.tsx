@@ -3,10 +3,13 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import gsap from 'gsap';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { LiquidBackdrop } from './LiquidBackdrop';
 import { MenuDestinationIcon, type MenuDestination } from './MenuDestinationIcon';
 
 type Locale = 'pt' | 'en';
+export type LiquidView = 'home' | 'work' | 'about' | 'contact' | 'case' | 'menu';
 type Copy = { category:string; title:[string,string]; description:string; status:string; evidence:string; limitation:string; labels:string[] };
 type Project = { id:string; name:string; color:string; cover:string; accent:string; tech:string; pt:Copy; en:Copy; film?:string; demo?:string; repo?:string; caseHref?:string };
 const root='https://github.com/gustavormartins/';
@@ -23,28 +26,50 @@ const ui={
  en:{projects:'Projects',about:'About',resume:'Resume',contact:'Contact',menu:'Menu',close:'Close',skip:'Skip to content',hero:'Software, systems and automation.',explore:'Explore projects',selected:'Selected work',view:'View project',source:'Source code',demo:'Try demo',case:'Case study',concept:'Concept cover',real:'Real project recording',status:'Status',evidence:'What exists',limit:'Current limitations',aboutTitle:'From problem to code.',aboutBody:'Systems Analysis and Development graduate with operations experience at Energisa and hands-on personal software, automation and Linux projects. Seeking junior IT roles.',contactTitle:'Let’s talk.',contactBody:'Open to software, infrastructure and automation opportunities.',pause:'Pause animation',play:'Play animation',back:'Back to top',playFilm:'Play demonstration'}
 };
 function initialLocale():Locale {return 'pt'}
-export function LiquidPortfolio({animatedLogo}:{animatedLogo:boolean}){
- const [locale,setLocale]=useState<Locale>(initialLocale),[active,setActive]=useState(0),[menu,setMenu]=useState(false),[paused,setPaused]=useState(false),[film,setFilm]=useState(false),[lightNav,setLightNav]=useState(false);
+export function LiquidPortfolio({animatedLogo=false,view='home',projectId}:{animatedLogo?:boolean;view?:LiquidView;projectId?:string}){
+ const router=useRouter();const menu=view==='menu';
+ const initialProject=Math.max(0,projects.findIndex(p=>p.id===projectId));
+ const [locale,setLocale]=useState<Locale>(initialLocale),[active,setActive]=useState(initialProject),[paused,setPaused]=useState(false),[film,setFilm]=useState(false);
  const [hoverDestination,setHoverDestination]=useState<MenuDestination|null>(null);
  const [focusDestination,setFocusDestination]=useState<MenuDestination|null>(null);
  const destination=hoverDestination??focusDestination;
- const [hydrated,setHydrated]=useState(false);const [reduced,setReduced]=useState(false);const rootRef=useRef<HTMLDivElement>(null);const videoRef=useRef<HTMLVideoElement>(null);const heroRef=useRef<HTMLElement>(null);const menuRef=useRef<HTMLDivElement>(null);const menuTrigger=useRef<HTMLButtonElement>(null);const wasOpen=useRef(false);
+ const [hydrated,setHydrated]=useState(false);const [reduced,setReduced]=useState(false);const rootRef=useRef<HTMLDivElement>(null);const videoRef=useRef<HTMLVideoElement>(null);const heroRef=useRef<HTMLElement>(null);const menuRef=useRef<HTMLDivElement>(null);const menuTrigger=useRef<HTMLButtonElement>(null);const [returnPath,setReturnPath]=useState('/');
  const project=projects[active],copy=project[locale],labels=ui[locale];
  useEffect(()=>{const media=window.matchMedia('(prefers-reduced-motion: reduce)');const sync=()=>setReduced(media.matches);sync();setHydrated(true);media.addEventListener('change',sync);return()=>media.removeEventListener('change',sync)},[]);
  const motionDisabled=!hydrated||paused||reduced;
- useEffect(()=>{try{const q=new URLSearchParams(location.search).get('lang');const s=localStorage.getItem('blohsh-locale');if(q==='en'||q==='pt')setLocale(q);else if(s==='en'||s==='pt')setLocale(s);}catch{} const hash=location.hash;if(hash==='#python-lab')setActive(1);else if(hash==='#blohshblast')setActive(2);},[]);
+ useEffect(()=>{
+  try{
+   const params=new URLSearchParams(location.search),q=params.get('lang'),s=localStorage.getItem('blohsh-locale');
+   const lang=q==='en'||q==='pt'?q:s==='en'||s==='pt'?s:'pt';setLocale(lang);
+   const selected=params.get('project');const found=projects.findIndex(p=>p.id===selected);
+   if(view==='work'&&found>=0)setActive(found);
+   if(view==='menu'){
+    const from=params.get('from')||'/';
+    // Only known internal paths may be used for a return destination.
+    if(['/','/work/','/about/','/contact/','/recrutador/',...projects.map(p=>'/work/'+p.id+'/')].includes(from)){
+     const u=new URL(from,location.origin);if(from==='/work/'&&found>=0)u.searchParams.set('project',projects[found].id);setReturnPath(u.pathname+u.search);
+    }
+   }
+   if(view==='home'){
+    const legacy:Record<string,string>={'#trabalhos':'/work/','#sobre':'/about/','#contato':'/contact/','#projeto':'/work/sales/','#python-lab':'/work/?project=opslens','#blohshblast':'/work/?project=blast'};
+    if(legacy[location.hash]){const u=new URL(legacy[location.hash],location.origin);u.searchParams.set('lang',lang);router.replace(u.pathname+u.search)}
+   }
+   if(view!=='menu'&&sessionStorage.getItem('blohsh-menu-return')==='1'){sessionStorage.removeItem('blohsh-menu-return');requestAnimationFrame(()=>menuTrigger.current?.focus())}
+  }catch{}
+ },[view,router]);
  useEffect(()=>{document.documentElement.lang=locale==='pt'?'pt-BR':'en-US';},[locale]);
- useEffect(()=>{const update=()=>{const el=document.getElementById('trabalhos');const r=el?.getBoundingClientRect();const height=document.querySelector('.liquid-header')?.getBoundingClientRect().height??76;setLightNav(Boolean(r&&r.top<=height+2&&r.bottom>height));};update();window.addEventListener('scroll',update,{passive:true});window.addEventListener('resize',update);return()=>{window.removeEventListener('scroll',update);window.removeEventListener('resize',update)}},[]);
- function localized(href:string){const [path,hash]=href.split('#');return path+'?lang='+locale+(hash?'#'+hash:'');}
+ const lightNav=view==='work';
+ function localized(href:string){const [path,hash]=href.split('#');return path+(path.includes('?')?'&':'?')+'lang='+locale+(hash?'#'+hash:'');}
+ function closeMenu(){try{sessionStorage.setItem('blohsh-menu-return','1')}catch{}router.replace(localized(returnPath))}
+ function openMenu(){const path=view==='home'?'/':view==='case'?'/work/'+project.id+'/':view==='work'?'/work/':view==='about'?'/about/':'/contact/';const q=new URLSearchParams({lang:locale,from:path});if(view==='work')q.set('project',project.id);router.push('/menu/?'+q.toString())}
  useEffect(()=>{if(motionDisabled||!heroRef.current)return;const ctx=gsap.context(()=>{gsap.fromTo('[data-reveal]',{y:18,opacity:0},{y:0,opacity:1,duration:.65,stagger:.1,ease:'power3.out',clearProps:'transform,opacity'});},heroRef);return()=>ctx.revert()},[motionDisabled]);
  useEffect(()=>{const v=videoRef.current;if(!v)return;if(motionDisabled)v.pause();else v.play().catch(()=>{});},[motionDisabled]);
  useEffect(()=>{
-  if(!menu){setHoverDestination(null);setFocusDestination(null);if(wasOpen.current){wasOpen.current=false;menuTrigger.current?.focus()}return}
-  wasOpen.current=true;
+  if(!menu)return
   const previous=document.body.style.overflow;document.body.style.overflow='hidden';
   const frame=requestAnimationFrame(()=>menuRef.current?.querySelector<HTMLButtonElement>('.liquid-menu-close')?.focus());
   const keyboard=(e:KeyboardEvent)=>{
-   if(e.key==='Escape'){e.preventDefault();setMenu(false);return}
+   if(e.key==='Escape'){e.preventDefault();closeMenu();return}
    if(e.key!=='Tab')return;
    const links=Array.from(menuRef.current?.querySelectorAll<HTMLElement>('a[href],button:not([disabled])')??[]);
    if(!links.length)return;
@@ -54,16 +79,16 @@ export function LiquidPortfolio({animatedLogo}:{animatedLogo:boolean}){
   };
   window.addEventListener('keydown',keyboard);
   return()=>{cancelAnimationFrame(frame);window.removeEventListener('keydown',keyboard);document.body.style.overflow=previous};
- },[menu]);
+ },[menu,returnPath,locale]);
  function language(next:Locale){setLocale(next);try{localStorage.setItem('blohsh-locale',next);const u=new URL(location.href);u.searchParams.set('lang',next);history.replaceState(null,'',u)}catch{}}
  function select(i:number){if(i!==active){setActive(i);setFilm(false)}}
  const style={'--work-color':project.color,'--cover-color':project.cover,'--cover-accent':project.accent} as CSSProperties;
- return <div className="liquid-site" data-hydrated={hydrated?"true":"false"} ref={rootRef} style={style}>
-  <a className="skip" href="#conteudo">{labels.skip}</a>
-  <header className="liquid-header" data-tone={lightNav&&!menu?"light":"dark"} data-menu={menu?"open":"closed"} inert={menu}><a href="#inicio" className="liquid-brand" aria-label="Gustavo Martins Dev — Blohsh"><span>GM_  /  BLOHSH</span></a><nav className="liquid-desktop" aria-label={labels.menu}><a href="#trabalhos">{labels.projects}</a><a href="#sobre">{labels.about}</a><a href={'/recrutador/?lang='+locale}>{labels.resume}</a></nav><div className="liquid-controls"><div className="liquid-lang" aria-label="Language / Idioma"><button type="button" aria-pressed={locale==='pt'} onClick={()=>language('pt')}>PT-BR</button><button type="button" aria-pressed={locale==='en'} onClick={()=>language('en')}>EN-US</button></div><button ref={menuTrigger} className="liquid-menu-button" type="button" aria-expanded={menu} aria-controls={menu?"liquid-menu":undefined} onClick={()=>setMenu(!menu)}>{menu?labels.close+' ×':labels.menu+' +'}</button></div></header>
+ return <div className="liquid-site liquid-routed" data-view={view} data-motion={motionDisabled?"off":"on"} data-hydrated={hydrated?"true":"false"} ref={rootRef} style={style}>
+  {!menu&&<a className="skip" href="#conteudo">{labels.skip}</a>}
+  {!menu&&<header className="liquid-header" data-tone={lightNav&&!menu?"light":"dark"} data-menu={menu?"open":"closed"} inert={menu}><Link href={localized("/")} className="liquid-brand" aria-label="Gustavo Martins Dev — Blohsh"><span>GM_  /  BLOHSH</span></Link><nav className="liquid-desktop" aria-label={labels.menu}><Link href={localized("/work/")}>{labels.projects}</Link><Link href={localized("/about/")}>{labels.about}</Link><Link href={localized("/recrutador/")}>{labels.resume}</Link></nav><div className="liquid-controls"><div className="liquid-lang" aria-label="Language / Idioma"><button type="button" aria-pressed={locale==='pt'} onClick={()=>language('pt')}>PT-BR</button><button type="button" aria-pressed={locale==='en'} onClick={()=>language('en')}>EN-US</button></div><button ref={menuTrigger} className="liquid-menu-button" type="button" aria-expanded={menu} aria-controls={menu?"liquid-menu":undefined} onClick={openMenu}>{menu?labels.close+' ×':labels.menu+' +'}</button></div></header>}
   <AnimatePresence>
    {menu&&<motion.div key="fullscreen-menu" ref={menuRef} id="liquid-menu" className="liquid-menu" data-social-preview={destination??"none"} data-motion={motionDisabled?"off":"on"} role="dialog" aria-modal="true" aria-label={labels.menu}
-    initial={motionDisabled?false:{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:motionDisabled?0:.5,ease:[.22,1,.36,1]}}>
+    initial={false} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:motionDisabled?0:.5,ease:[.22,1,.36,1]}}>
     <motion.div className="liquid-menu-sculpture" aria-hidden="true" initial={motionDisabled?false:{x:'8%',opacity:0}} animate={{x:0,opacity:1}} exit={{opacity:0}} transition={{duration:motionDisabled?0:.5}}>
       <LiquidBackdrop paused={motionDisabled} variant="menu"/>
     </motion.div>
@@ -72,10 +97,10 @@ export function LiquidPortfolio({animatedLogo}:{animatedLogo:boolean}){
       <div className="liquid-menu-destination-shade"/>
       {(["github","linkedin","resume"] as const).map((id)=><div key={id} className="liquid-menu-destination-mark" data-destination={id} data-active={destination===id?"true":"false"}><MenuDestinationIcon destination={id}/></div>)}
     </div>
-    <header className="liquid-menu-top"><a href="#inicio" className="liquid-menu-brand" onClick={()=>setMenu(false)}><b>gm_</b><span>GUSTAVO MARTINS / BLOHSH</span></a><button className="liquid-menu-close" type="button" onClick={()=>setMenu(false)}>{labels.close.toUpperCase()} ×</button></header>
+    <header className="liquid-menu-top"><Link href={localized("/")} className="liquid-menu-brand"><b>gm_</b><span>GUSTAVO MARTINS / BLOHSH</span></Link><button className="liquid-menu-close" type="button" onClick={closeMenu}>{labels.close.toUpperCase()} ×</button></header>
     <motion.nav className="liquid-menu-links" aria-label={labels.menu} initial="closed" animate="open" exit="closed" variants={{closed:{},open:{transition:{staggerChildren:motionDisabled?0:.065,delayChildren:motionDisabled?0:.06}}}}>
-      {[[locale==='pt'?'Início':'Home','#inicio'],[labels.projects,'#trabalhos'],[labels.about,'#sobre'],[labels.contact,'#contato']].map(([label,href],i)=>
-        <motion.a key={href} href={href} aria-current={href==='#trabalhos'&&lightNav?'location':undefined} onClick={()=>setMenu(false)} variants={{closed:{y:motionDisabled?0:24,opacity:0},open:{y:0,opacity:1,transition:{duration:motionDisabled?0:.32,ease:[.22,1,.36,1]}}}}><small>0{i+1}</small><span>{label}.</span></motion.a>)}
+      {[[locale==='pt'?'Início':'Home','/'],[labels.projects,'/work/'],[labels.about,'/about/'],[labels.contact,'/contact/']].map(([label,href],i)=>
+        <motion.a key={href} href={localized(href)} variants={{closed:{y:motionDisabled?0:24,opacity:0},open:{y:0,opacity:1,transition:{duration:motionDisabled?0:.32,ease:[.22,1,.36,1]}}}}><small>0{i+1}</small><span>{label}.</span></motion.a>)}
     </motion.nav>
     <div className="liquid-menu-social">
       {([{id:'github',label:'GITHUB',href:'https://github.com/gustavormartins'},{id:'linkedin',label:'LINKEDIN',href:'https://www.linkedin.com/in/gustavoromaomartins2005/'},{id:'resume',label:labels.resume.toUpperCase(),href:'/recrutador/?lang='+locale}] as {id:MenuDestination;label:string;href:string}[]).map((item,i)=><span className="liquid-menu-social-item" key={item.id}>
@@ -83,25 +108,25 @@ export function LiquidPortfolio({animatedLogo}:{animatedLogo:boolean}){
        <a href={item.href} data-destination={item.id} data-preview={destination===item.id?"true":"false"}
         onPointerEnter={e=>{if(e.pointerType!=='touch')setHoverDestination(item.id)}} onPointerLeave={()=>setHoverDestination(null)}
         onFocus={()=>setFocusDestination(item.id)} onBlur={()=>setFocusDestination(null)}
-        onClick={()=>{if(item.id==='resume')setMenu(false)}}><span className="liquid-menu-social-mark"><MenuDestinationIcon destination={item.id}/></span><span>{item.label}</span></a>
+        ><span className="liquid-menu-social-mark"><MenuDestinationIcon destination={item.id}/></span><span>{item.label}</span></a>
       </span>)}
     </div>
     <small className="liquid-menu-foot">BLOHSH — DIGITAL IDENTITY</small>
    </motion.div>}
   </AnimatePresence>
-  <main id="conteudo" inert={menu}>
-   <section className="liquid-hero" id="inicio" ref={heroRef}>
+  {!menu&&<main id="conteudo" className="liquid-route-content">
+   {view==='home'&&<section className="liquid-hero" id="inicio" ref={heroRef}>
     <LiquidBackdrop paused={motionDisabled||menu} />
-    <div className="liquid-hero-content"><div className="liquid-logo" data-reveal>{animatedLogo?<video ref={videoRef} muted loop playsInline autoPlay={!motionDisabled} preload="metadata" poster="/assets/blohsh-logo.png" aria-label="Blohsh"><source src="/assets/blohsh-logo-transparente.webm" type="video/webm"/></video>:<img src="/assets/blohsh-logo.png" alt="Blohsh" width="320" height="320"/>}</div><h1 data-reveal>GUSTAVO MARTINS.</h1><p data-reveal>{labels.hero}</p><a className="liquid-hero-cta" data-reveal href="#trabalhos">{labels.explore} <span aria-hidden="true">↗</span></a></div>
+    <div className="liquid-hero-content"><div className="liquid-logo" data-reveal>{animatedLogo?<video ref={videoRef} muted loop playsInline autoPlay={!motionDisabled} preload="metadata" poster="/assets/blohsh-logo.png" aria-label="Blohsh"><source src="/assets/blohsh-logo-transparente.webm" type="video/webm"/></video>:<img src="/assets/blohsh-logo.png" alt="Blohsh" width="320" height="320"/>}</div><h1 data-reveal>GUSTAVO MARTINS.</h1><p data-reveal>{labels.hero}</p><Link className="liquid-hero-cta" data-reveal href={localized("/work/")}>{labels.explore} <span aria-hidden="true">↗</span></Link></div>
     <div className="liquid-hero-bottom"><span>CATAGUASES / BRASIL</span><button type="button" onClick={()=>setPaused(!paused)} aria-pressed={paused||Boolean(reduced)} disabled={!hydrated||reduced}>{paused||reduced?labels.play:labels.pause}</button><span>BLOHSH © 2026</span></div>
-   </section>
-   <section id="trabalhos" className="liquid-work" aria-label={labels.projects}>
+   </section>}
+   {view==='work'&&<section id="trabalhos" className="liquid-work" aria-label={labels.projects}>
     <div className="liquid-work-inner"><div className="liquid-index"><h2>{labels.projects}.<sup>(06)</sup></h2><div className="liquid-kicker">{labels.selected.toUpperCase()} / 2026</div><div className="liquid-list" aria-label={labels.projects}>{projects.map((p,i)=><button type="button" id={p.id==='opslens'?'python-lab':p.id==='blast'?'blohshblast':undefined} className="liquid-project-row" key={p.id} aria-pressed={i===active} onMouseEnter={()=>{if(matchMedia('(hover:hover) and (pointer:fine)').matches)select(i)}} onFocus={()=>select(i)} onClick={()=>select(i)}><span className="liquid-number">0{i+1}</span><strong>{p.name}</strong><span className="liquid-category">{p[locale].category}</span><span className="liquid-arrow" aria-hidden="true">↗</span></button>)}</div><div className="liquid-index-bottom"><span>{locale==='pt'?'PROJETO':'PROJECT'} / 0{active+1}</span><p>{copy.description}</p></div></div>
-    <div className="liquid-feature"><AnimatePresence mode="sync" initial={false}><motion.article key={project.id} className="liquid-cover" data-project={project.id} style={{backgroundColor:project.cover,"--cover-accent":project.accent} as CSSProperties} initial={motionDisabled?false:{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:motionDisabled?0:.35}}>{project.id==='sales'&&<div className="liquid-cover-art" aria-hidden="true"/>}<div className="liquid-cover-top"><span>BLOHSH  /  0{active+1}</span><img src="/assets/blohsh-logo.png" width="35" height="35" alt="" aria-hidden="true"/></div><span className="liquid-cover-status">{copy.status}</span><span className="liquid-watermark" aria-hidden="true">0{active+1}</span><h3>{copy.title[0]}<br/><em>{copy.title[1]}</em></h3><p>{copy.description}</p><div className="liquid-concepts">{copy.labels.map((s,i)=><div key={s}><span>{s}</span><b>0{i+1}</b></div>)}</div><div className="liquid-cover-bottom"><span>{project.id==='sales'?(locale==='pt'?'Dados · Automação':'Data · Automation'):project.id==='blast'?'TypeScript · Vite · PWA':project.id==='salinha'?'Bash · KDE · Wayland':project.id==='replica'?'Rust · CI':project.tech}</span><small>{labels.concept.toUpperCase()}</small></div></motion.article></AnimatePresence><div className="liquid-feature-footer"><span>{project.film?labels.real.toUpperCase():labels.concept.toUpperCase()}</span><a href="#projeto">{labels.view.toUpperCase()} ↗</a></div></div></div>
-   </section>
-   <section id="projeto" className="liquid-detail" style={{"--case-accent":project.accent} as CSSProperties} aria-live="polite"><div className="liquid-detail-head"><span>0{active+1} / {copy.category}</span><h2>{project.name}.</h2><p>{copy.description}</p></div><div className="liquid-case-media">{project.film?<div className="liquid-media">{film?<video controls autoPlay={!reduced} muted playsInline poster={'/filmes/'+project.film+'.webp'} src={'/filmes/'+project.film+'.mp4'} aria-label={labels.real}/>:<button type="button" className="liquid-film-button" onClick={()=>setFilm(true)}><img src={'/filmes/'+project.film+'.webp'} alt="" loading="lazy"/><span>▶ {labels.playFilm}</span></button>}<small>{labels.real}</small></div> : null}</div><div className="liquid-detail-grid"><article><span>{labels.evidence}</span><p>{copy.evidence}</p></article><article><span>{labels.limit}</span><p>{copy.limitation}</p></article></div><div className="liquid-links">{project.demo&&<a href={localized(project.demo)}>{labels.demo} ↗</a>}{project.repo&&<a href={project.repo} target="_blank" rel="noreferrer">{labels.source} ↗</a>}{project.caseHref&&<a href={localized(project.caseHref)}>{labels.case} ↗</a>}</div></section>
-   <section id="sobre" className="liquid-about"><div className="liquid-kicker">GM / BLOHSH</div><h2>{labels.aboutTitle}</h2><p>{labels.aboutBody}</p><a href={'/recrutador/?lang='+locale}>{labels.resume} ↗</a></section>
-  </main>
-  <footer id="contato" className="liquid-footer" inert={menu}><h2>{labels.contactTitle}</h2><p>{labels.contactBody}</p><div><a href="mailto:gustavoromaom178@hotmail.com">E-mail ↗</a><a href={'https://github.com/gustavormartins'}>GitHub ↗</a><a href="https://www.linkedin.com/in/gustavoromaomartins2005/">LinkedIn ↗</a></div><small>BLOHSH / 2026</small></footer>
+    <div className="liquid-feature"><AnimatePresence mode="sync" initial={false}><motion.article key={project.id} className="liquid-cover" data-project={project.id} style={{backgroundColor:project.cover,"--cover-accent":project.accent} as CSSProperties} initial={motionDisabled?false:{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:motionDisabled?0:.35}}>{project.id==='sales'&&<div className="liquid-cover-art" aria-hidden="true"/>}<div className="liquid-cover-top"><span>BLOHSH  /  0{active+1}</span><img src="/assets/blohsh-logo.png" width="35" height="35" alt="" aria-hidden="true"/></div><span className="liquid-cover-status">{copy.status}</span><span className="liquid-watermark" aria-hidden="true">0{active+1}</span><h3>{copy.title[0]}<br/><em>{copy.title[1]}</em></h3><p>{copy.description}</p><div className="liquid-concepts">{copy.labels.map((s,i)=><div key={s}><span>{s}</span><b>0{i+1}</b></div>)}</div><div className="liquid-cover-bottom"><span>{project.id==='sales'?(locale==='pt'?'Dados · Automação':'Data · Automation'):project.id==='blast'?'TypeScript · Vite · PWA':project.id==='salinha'?'Bash · KDE · Wayland':project.id==='replica'?'Rust · CI':project.tech}</span><small>{labels.concept.toUpperCase()}</small></div></motion.article></AnimatePresence><div className="liquid-feature-footer"><span>{project.film?labels.real.toUpperCase():labels.concept.toUpperCase()}</span><Link href={localized("/work/"+project.id+"/")}>{labels.view.toUpperCase()} ↗</Link></div></div></div>
+   </section>}
+   {view==='case'&&<section id="projeto" className="liquid-detail" style={{"--case-accent":project.accent} as CSSProperties} aria-live="polite"><Link className="liquid-case-back" href={localized("/work/?project="+project.id)}>← {labels.projects}</Link><div className="liquid-detail-head"><span>0{active+1} / {copy.category}</span><h2>{project.name}.</h2><p>{copy.description}</p></div><div className="liquid-case-media">{project.film?<div className="liquid-media">{film?<video controls autoPlay={!reduced} muted playsInline poster={'/filmes/'+project.film+'.webp'} src={'/filmes/'+project.film+'.mp4'} aria-label={labels.real}/>:<button type="button" className="liquid-film-button" onClick={()=>setFilm(true)}><img src={'/filmes/'+project.film+'.webp'} alt="" loading="lazy"/><span>▶ {labels.playFilm}</span></button>}<small>{labels.real}</small></div> : null}</div><div className="liquid-detail-grid"><article><span>{labels.evidence}</span><p>{copy.evidence}</p></article><article><span>{labels.limit}</span><p>{copy.limitation}</p></article></div><div className="liquid-links">{project.demo&&<a href={localized(project.demo)}>{labels.demo} ↗</a>}{project.repo&&<a href={project.repo} target="_blank" rel="noreferrer">{labels.source} ↗</a>}{project.caseHref&&<a href={localized(project.caseHref)}>{labels.case} ↗</a>}</div></section>}
+   {view==='about'&&<section id="sobre" className="liquid-about"><div className="liquid-kicker">GM / BLOHSH</div><h2>{labels.aboutTitle}</h2><p>{labels.aboutBody}</p><Link href={localized("/recrutador/")}>{labels.resume} ↗</Link></section>}
+  {view==='contact'&&<section id="contato" className="liquid-footer"><h2>{labels.contactTitle}</h2><p>{labels.contactBody}</p><div><a href="mailto:gustavoromaom178@hotmail.com">E-mail ↗</a><a href={'https://github.com/gustavormartins'}>GitHub ↗</a><a href="https://www.linkedin.com/in/gustavoromaomartins2005/">LinkedIn ↗</a></div><small>BLOHSH / 2026</small></section>}
+  </main>}
  </div>
 }
