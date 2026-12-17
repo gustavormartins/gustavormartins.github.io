@@ -13,3 +13,6 @@ for (const [source, destination] of required) {
   await copyFile(resolve(source), target);
   console.log('Prepared asset:', destination);
 }
+
+// Bake the exact approved geometry before Next.js exports public assets.
+await import('./compile-liquid-mesh.mjs');

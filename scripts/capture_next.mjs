@@ -30,6 +30,10 @@ try {
   throw error;
  }
  console.log('3D mesh rendered at least 30 frames under SwiftShader');
+ assert.equal(await gp.locator('.liquid-gl').getAttribute('data-geometry-source'),'precompiled');
+ assert.equal(await gp.locator('.liquid-gl').getAttribute('data-vertices'),'17835');
+ assert.equal(await gp.locator('.liquid-gl').getAttribute('data-engine'),'webgl');
+ console.log('LIQUID PERFORMANCE (software GPU; not a hardware benchmark)',await gp.locator('.liquid-gl').evaluate(el=>({...el.dataset})));
  if(logoPresent){await gp.locator('.liquid-logo video').waitFor();await gp.waitForFunction(()=>{const v=document.querySelector('.liquid-logo video');return v?.videoWidth===720&&v.videoHeight===720&&v.currentTime>0&&!v.paused},{},{timeout:15000});}
  await gp.screenshot({path:'snapshots-next/liquid-webgl.png',animations:'disabled'});
  await gp.getByRole('button',{name:'Pausar animação'}).click();await gp.locator('.liquid-gl.ready').waitFor({state:'hidden'});if(logoPresent)await gp.waitForFunction(()=>document.querySelector('.liquid-logo video')?.paused===true);
@@ -54,6 +58,13 @@ try {
  await gp.locator('.liquid-menu-close').focus();
  await gp.waitForFunction(()=>document.querySelector('#liquid-menu')?.getAttribute('data-social-preview')==='none');
 await gp.keyboard.press('Escape');await gp.waitForURL(u=>u.pathname==='/');await gp.locator('#liquid-menu').waitFor({state:'detached'});await gp.waitForFunction(()=>document.activeElement?.classList.contains('liquid-menu-button'));assert.equal(gpuErrors.length,0,gpuErrors.join('; '));await gpu.close();
+ // Explicit WebGPU opt-in on a browser without a GPU API must return to WebGL.
+ const noGpu=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
+ await noGpu.addInitScript(()=>Object.defineProperty(navigator,'gpu',{value:undefined,configurable:true}));
+ const ng=await noGpu.newPage();await ng.goto(origin+'/?engine=webgpu');
+ await ng.locator('.liquid-gl.ready[data-engine="webgl"][data-requested-engine="webgpu"]').waitFor({timeout:90000});
+ assert.equal(await ng.locator('.liquid-gl').getAttribute('data-fallback-reason'),'webgpu-unavailable');
+ await noGpu.close();
  // Test the actual unavailable-WebGL path on desktop, not only the mobile breakpoint.
  for(const width of [1440,390]){
   const fallback=await browser.newContext({viewport:{width,height:900},reducedMotion:'no-preference'});
