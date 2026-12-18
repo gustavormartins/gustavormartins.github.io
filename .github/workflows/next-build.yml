@@ -7,6 +7,11 @@ on:
       - 'app/**'
       - 'components/**'
       - 'public/jogar/blohshblast/**'
+      - 'public/filmes/**'
+      - 'scripts/test_project_trailers.mjs'
+      - 'scripts/render-project-trailers.py'
+      - 'scripts/render-liquid-art.py'
+      - 'scripts/prepare-liquid-art.py'
       - 'public/assets/blohsh-logo-transparente.webm'
       - 'public/assets/liquid-original.png'
       - 'scripts/test_blohshblast_demo.mjs'
@@ -79,6 +84,8 @@ jobs:
           done
       - name: Responsive visual and interaction checks
         run: node scripts/capture_next.mjs
+      - name: Test six project trailers across locales and viewport sizes
+        run: node scripts/test_project_trailers.mjs
       - name: Test actual BlohshBlast game and score progression
         run: node scripts/test_blohshblast_demo.mjs
       - name: Exercise real OpsLens Python API from responsive dashboard

@@ -1,0 +1,18 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:02.000
+OpsLens — actual demo with synthetic data.
+
+2
+00:00:02.000 --> 00:00:07.000
+Simulated events are sent to the Python API.
+
+3
+00:00:07.000 --> 00:00:15.000
+The dashboard shows on-time, delayed and failed events.
+
+4
+00:00:15.000 --> 00:00:17.500
+Lab, not a production service.
+

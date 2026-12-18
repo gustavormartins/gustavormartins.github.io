@@ -1,0 +1,18 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:02.000
+Replica — apresentação do código inicial.
+
+2
+00:00:02.000 --> 00:00:06.200
+O ponto de entrada atual é um bootstrap em Rust.
+
+3
+00:00:06.200 --> 00:00:10.500
+O CI define formatação, Clippy, auditoria e testes.
+
+4
+00:00:10.500 --> 00:00:13.000
+Interface e reprodução de áudio ainda planejadas.
+

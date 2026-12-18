@@ -1,0 +1,18 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:02.000
+Salinha Linux — trechos do projeto de compatibilidade.
+
+2
+00:00:02.000 --> 00:00:06.100
+O script Bash permite escolher X11 ou Wayland.
+
+3
+00:00:06.100 --> 00:00:10.500
+O kit também oferece fallback de FUSE e logs locais.
+
+4
+00:00:10.500 --> 00:00:13.000
+Kit comunitário; não distribui a aplicação oficial.
+

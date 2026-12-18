@@ -1,0 +1,18 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:02.000
+Salinha Linux — compatibility kit source excerpts.
+
+2
+00:00:02.000 --> 00:00:06.100
+The Bash script supports X11 or Wayland selection.
+
+3
+00:00:06.100 --> 00:00:10.500
+The kit also provides a FUSE fallback and local logs.
+
+4
+00:00:10.500 --> 00:00:13.000
+Community kit; does not distribute the official application.
+
