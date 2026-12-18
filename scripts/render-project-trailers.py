@@ -5,6 +5,7 @@ Run after render-liquid-art.py / prepare-liquid-art.py:
 Dependencies: Python, Pillow, NumPy, ffmpeg/ffprobe, Space Grotesk or DejaVu.
 The existing blast.mp4 and opslens.mp4 recordings are never overwritten.
 """
+from trailer_audio import attach
 import argparse
 import math
 import os
@@ -265,6 +266,7 @@ def render(id,indir,outdir,artdir):
             decode.stdout.close()
             decode.wait()
     if enc.wait()!=0:raise RuntimeError('ffmpeg encoding failed')
+    attach(path,id)
     print(id,round(duration,2),path.stat().st_size,flush=True)
 
 if __name__=='__main__':
