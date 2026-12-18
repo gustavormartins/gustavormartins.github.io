@@ -288,3 +288,13 @@ html:has(.liquid-site){scroll-padding-top:0}
 .liquid-feature[data-active-project=blohshos] .liquid-project-stage .liquid-art-poster{transform:scale(1.18) translate(0,3%)}
 .liquid-feature[data-active-project=replica] .liquid-project-stage .liquid-art-poster{transform:scale(1.14) rotate(-6deg)}
 .liquid-site[data-motion=off] .liquid-project-stage .liquid-art-poster{transition:none!important}
+
+/* Project trailers: intentionally started, native controls, stable 16:9 layout. */
+.liquid-media video{object-fit:contain}
+.liquid-film-button{cursor:pointer;border:1px solid #334137;border-radius:2px}
+.liquid-film-button img{display:block;object-fit:contain}
+.liquid-film-button span{display:flex;align-items:center;gap:9px;left:clamp(8px,1.5vw,18px);bottom:clamp(8px,1.5vw,18px);border:1px solid #b7c9bb;background:#050807;color:#f4f8f3;font-size:clamp(11px,1.35vw,14px);padding:10px 16px;line-height:1.25}
+.liquid-film-button span b{color:var(--case-accent,#39ff14)}
+.liquid-film-button:focus-visible,.liquid-media video:focus-visible{outline:2px solid var(--case-accent,#39ff14);outline-offset:4px}
+.liquid-media small{display:block;margin-top:9px;font-size:12px;line-height:1.5}
+.liquid-film-error{margin:8px 0 0;font-size:13px;color:#e9bc9d}
