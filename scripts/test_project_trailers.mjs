@@ -37,6 +37,10 @@ try {
       const detail=page.locator('.liquid-glass-case');
       assert.equal(await detail.getAttribute('data-case-project'),id);
       assert(await detail.locator('h1').isVisible());
+      if(id==='blast'){
+        await page.evaluate(()=>document.fonts.ready);
+        assert(await detail.locator('h1').evaluate(h=>h.getBoundingClientRect().height<=parseFloat(getComputedStyle(h).lineHeight)+2 && h.scrollWidth<=h.clientWidth+2),'BlohshBlast title stays on one line without overflow');
+      }
       assert.equal(await detail.locator('.liquid-case-card').count(),2);
       assert(await detail.locator('.liquid-case-status').isVisible());
       assert(await detail.locator('.liquid-case-tags li').count()>0);
