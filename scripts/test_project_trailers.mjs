@@ -20,6 +20,7 @@ try {
     page.on('request', req => requests.push(req.url()));
     for (const [id,kind] of Object.entries(projects)) {
       const base = 'out/filmes/' + id + '-trailer';
+      assert((await stat('out/filmes/'+id+'-liquid.webp')).size>0,'project glass artwork');
       for (const ext of ['.mp4','.webp','.pt.vtt','.en.vtt']) {
         const info = await stat(base + ext);
         assert(info.size > 0, base + ext);
@@ -33,6 +34,18 @@ try {
       await page.waitForFunction(expected => document.documentElement.lang===expected, lang==='pt'?'pt-BR':'en-US');
       const player = page.locator('.liquid-media');
       assert.equal(await player.getAttribute('data-trailer'), id);
+      const detail=page.locator('.liquid-glass-case');
+      assert.equal(await detail.getAttribute('data-case-project'),id);
+      assert(await detail.locator('h1').isVisible());
+      assert.equal(await detail.locator('.liquid-case-card').count(),2);
+      assert(await detail.locator('.liquid-case-status').isVisible());
+      assert(await detail.locator('.liquid-case-tags li').count()>0);
+      assert(await detail.locator('.liquid-case-actions a').count()>0);
+      assert(await detail.locator('.liquid-case-back').isVisible());
+      const pos=Object.keys(projects).indexOf(id);
+      assert.equal(await detail.locator('.liquid-case-neighbor').count(),pos===0||pos===5?1:2);
+      for(const image of await detail.locator('.liquid-case-neighbor img').all()){await image.scrollIntoViewIfNeeded();await image.evaluate(i=>i.decode());}
+      await page.evaluate(()=>window.scrollTo(0,0));
       assert.equal(await player.getAttribute('data-trailer-kind'), kind);
       const button = player.locator('.liquid-film-button');
       await button.waitFor();
@@ -74,6 +87,17 @@ try {
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'video overflow');
       assert.equal(errors.length,0,errors.join('; '));
     }
+    // Verify client-side navigation swaps the project and resets the player.
+    await page.goto(origin+'/work/opslens/?lang='+lang);
+    await page.locator('.liquid-glass-case[data-case-project=opslens]').waitFor();
+    await page.locator('.liquid-case-neighbor[data-direction=next]').click();
+    await page.waitForURL('**/work/blast/?*');
+    await page.locator('.liquid-glass-case[data-case-project=blast]').waitFor();
+    assert.equal(await page.locator('.liquid-media').getAttribute('data-trailer'),'blast');
+    assert.equal(await page.locator('.liquid-media video').count(),0);
+    await page.locator('.liquid-case-neighbor[data-direction=previous]').click();
+    await page.waitForURL('**/work/opslens/?*');
+    await page.locator('.liquid-glass-case[data-case-project=opslens]').waitFor();
     await ctx.close();
   }
   // A failed MP4 request must return the poster and an actionable retry.
@@ -92,4 +116,4 @@ try {
 } finally {
   await browser.close();
 }
-console.log('Six trailers: actual playback, bilingual captions, lazy loading, failure recovery, pause, keyboard and 3 viewport checks passed.');
+console.log('Liquid Glass cases: project navigation, art and six trailers: actual playback, bilingual captions, lazy loading, failure recovery, pause, keyboard and 3 viewport checks passed.');

@@ -53,6 +53,7 @@ export function ProjectTrailer({ id, name, kind, locale }: {
   }
 
   return <div className="liquid-media" data-trailer={id} data-trailer-kind={kind}>
+    <div className="liquid-film-frame">
     {started ? <video
       ref={ref}
       controls
@@ -73,9 +74,10 @@ export function ProjectTrailer({ id, name, kind, locale }: {
     </video> : <button type="button" className="liquid-film-button" onClick={play}
       aria-label={(failed ? copy.retry : copy.play) + ': ' + name} aria-describedby={descriptionId}>
       <img src={base + '.webp'} alt="" width={1280} height={720} loading="lazy" />
-      <span><b aria-hidden="true">▶</b> {failed ? copy.retry : copy.play}</span>
+      <span className="liquid-film-play"><b aria-hidden="true">▶</b><span>{failed ? copy.retry : copy.play}</span></span>
     </button>}
-    <small id={descriptionId}>{copy[kind]}</small>
+    </div>
+    <div className="liquid-film-caption"><small id={descriptionId}>{copy[kind]}</small><span>HD · PT / EN</span></div>
     {failed && <p className="liquid-film-error" role="alert">{copy.error}</p>}
   </div>;
 }

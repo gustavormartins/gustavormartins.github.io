@@ -1,18 +1,18 @@
 WEBVTT
 
 1
-00:00:00.000 --> 00:00:01.500
+00:00:00.000 --> 00:00:02.000
 OpsLens — demonstração real com dados sintéticos.
 
 2
-00:00:01.500 --> 00:00:06.500
+00:00:02.000 --> 00:00:07.000
 Eventos simulados são enviados à API Python.
 
 3
-00:00:06.500 --> 00:00:14.500
+00:00:07.000 --> 00:00:15.000
 O painel mostra indicadores de prazo, atrasos e falhas.
 
 4
-00:00:14.500 --> 00:00:17.000
+00:00:15.000 --> 00:00:17.500
 Laboratório, não serviço de produção.
 

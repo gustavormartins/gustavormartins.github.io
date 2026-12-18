@@ -10,6 +10,8 @@ on:
       - 'public/filmes/**'
       - 'scripts/test_project_trailers.mjs'
       - 'scripts/render-project-trailers.py'
+      - 'scripts/render-liquid-art.py'
+      - 'scripts/prepare-liquid-art.py'
       - 'public/assets/blohsh-logo-transparente.webm'
       - 'public/assets/liquid-original.png'
       - 'scripts/test_blohshblast_demo.mjs'

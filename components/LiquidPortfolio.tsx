@@ -39,7 +39,8 @@ export function LiquidPortfolio({animatedLogo=false,view='home',projectId}:{anim
  const destination=preview==='github'||preview==='linkedin'||preview==='resume'?preview:null;
  const routePreview=preview==='home'||preview==='work'||preview==='about'||preview==='contact'?preview:null;
  const [hydrated,setHydrated]=useState(false);const [reduced,setReduced]=useState(false);const rootRef=useRef<HTMLDivElement>(null);const videoRef=useRef<HTMLVideoElement>(null);const heroRef=useRef<HTMLElement>(null);const menuRef=useRef<HTMLDivElement>(null);const menuTrigger=useRef<HTMLButtonElement>(null);const [returnPath,setReturnPath]=useState('/');
- const project=projects[active],copy=project[locale],labels=ui[locale];
+ const selectedIndex=view==='case'?initialProject:active;
+ const project=projects[selectedIndex],copy=project[locale],labels=ui[locale];
  const mainDestinations:{id:RouteDestination;label:string;href:string;detail:string}[]=[
   {id:'home',label:locale==='pt'?'Início':'Home',href:'/',detail:'BLOHSH / DIGITAL IDENTITY'},
   {id:'work',label:labels.projects,href:'/work/',detail:locale==='pt'?'06 / TRABALHOS SELECIONADOS':'06 / SELECTED WORK'},
@@ -143,7 +144,35 @@ export function LiquidPortfolio({animatedLogo=false,view='home',projectId}:{anim
     <div className="liquid-work-inner"><div className="liquid-index"><h2>{labels.projects}.<sup>(06)</sup></h2><div className="liquid-kicker">{labels.selected.toUpperCase()} / 2026</div><div className="liquid-list" aria-label={labels.projects}>{projects.map((p,i)=><button type="button" id={p.id==='opslens'?'python-lab':p.id==='blast'?'blohshblast':undefined} className="liquid-project-row" key={p.id} aria-pressed={i===active} onMouseEnter={()=>{if(matchMedia('(hover:hover) and (pointer:fine)').matches)select(i)}} onFocus={()=>select(i)} onClick={()=>select(i)}><span className="liquid-number">0{i+1}</span><strong>{p.name}</strong><span className="liquid-category">{p[locale].category}</span><span className="liquid-arrow" aria-hidden="true">↗</span></button>)}</div><div className="liquid-index-bottom"><span>{locale==='pt'?'PROJETO':'PROJECT'} / 0{active+1}</span><p>{copy.description}</p></div></div>
     <div className="liquid-feature" data-active-project={project.id}><div className="liquid-project-stage" aria-hidden="true"><LiquidBackdrop paused={motionDisabled} variant="projects"/></div><AnimatePresence mode="sync" initial={false}><motion.article key={project.id} className="liquid-cover" data-project={project.id} style={{backgroundColor:project.cover,"--cover-accent":project.accent} as CSSProperties} initial={motionDisabled?false:{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:motionDisabled?0:.35}}><div className="liquid-cover-top"><span>BLOHSH  /  0{active+1}</span><img src="/assets/blohsh-logo.png" width="35" height="35" alt="" aria-hidden="true"/></div><span className="liquid-cover-status">{copy.status}</span><span className="liquid-watermark" aria-hidden="true">0{active+1}</span><h3>{copy.title[0]}<br/><em>{copy.title[1]}</em></h3><p>{copy.description}</p><div className="liquid-concepts">{copy.labels.map((s,i)=><div key={s}><span>{s}</span><b>0{i+1}</b></div>)}</div><div className="liquid-cover-bottom"><span>{project.id==='sales'?(locale==='pt'?'Dados · Automação':'Data · Automation'):project.id==='blast'?'TypeScript · Vite · PWA':project.id==='salinha'?'Bash · KDE · Wayland':project.id==='replica'?'Rust · CI':project.tech}</span><small>{labels.concept.toUpperCase()}</small></div></motion.article></AnimatePresence><div className="liquid-feature-footer"><div className="liquid-project-media-controls"><span>{(locale==='pt'?'Trailer disponível':'Trailer available').toUpperCase()}</span>{!reduced&&<button type="button" aria-pressed={paused} onClick={()=>setPaused(v=>!v)}>{paused?labels.play:labels.pause}</button>}</div><Link href={localized("/work/"+project.id+"/")}>{labels.view.toUpperCase()} ↗</Link></div></div></div>
    </section>}
-   {view==='case'&&<section id="projeto" className="liquid-detail" style={{"--case-accent":project.accent} as CSSProperties} aria-live="polite"><Link className="liquid-case-back" href={localized("/work/?project="+project.id)}>← {labels.projects}</Link><div className="liquid-detail-head"><span>0{active+1} / {copy.category}</span><h2>{project.name}.</h2><p>{copy.description}</p></div><div className="liquid-case-media"><ProjectTrailer key={project.id} id={project.id} name={project.name} kind={project.trailerKind} locale={locale}/></div><div className="liquid-detail-grid"><article><span>{labels.evidence}</span><p>{copy.evidence}</p></article><article><span>{labels.limit}</span><p>{copy.limitation}</p></article></div><div className="liquid-links">{project.demo&&<a href={localized(project.demo)}>{labels.demo} ↗</a>}{project.repo&&<a href={project.repo} target="_blank" rel="noreferrer">{labels.source} ↗</a>}{project.caseHref&&<a href={localized(project.caseHref)}>{labels.case} ↗</a>}</div></section>}
+   {view==='case'&&<section id="projeto" className="liquid-detail liquid-glass-case" data-case-project={project.id} style={{"--case-accent":project.accent,"--case-art":'url(/filmes/'+project.id+'-liquid.webp)'} as CSSProperties}>
+    <div className="liquid-case-atmosphere" aria-hidden="true"/>
+    <div className="liquid-case-container">
+     <div className="liquid-case-top"><Link className="liquid-case-back" href={localized("/work/?project="+project.id)}><span aria-hidden="true">←</span> {labels.projects}</Link><span className="liquid-case-count">0{selectedIndex+1} <span>/</span> 0{projects.length}</span></div>
+     <div className="liquid-case-hero">
+      <div className="liquid-detail-head">
+       <div className="liquid-case-meta"><span>{copy.category}</span><span className="liquid-case-status"><i aria-hidden="true"/>{copy.status}</span></div>
+       <h1>{project.name}<span>.</span></h1>
+       <p>{copy.description}</p>
+       <ul className="liquid-case-tags" aria-label={locale==='pt'?'Tecnologias':'Technologies'}>{(project.id==='sales'?(locale==='pt'?'Dados · Automação':'Data · Automation'):project.tech).split(' · ').map(tech=><li key={tech}>{tech}</li>)}</ul>
+       <div className="liquid-links liquid-case-actions">
+        {project.demo&&<a className="liquid-case-primary" href={localized(project.demo)}>{labels.demo}<span aria-hidden="true"> ↗</span></a>}
+        {project.repo&&<a className={!project.demo?'liquid-case-primary':'liquid-case-secondary'} href={project.repo} target="_blank" rel="noreferrer">{labels.source}<span aria-hidden="true"> ↗</span></a>}
+        {project.caseHref&&<a className="liquid-case-secondary" href={localized(project.caseHref)}>{labels.case}<span aria-hidden="true"> ↗</span></a>}
+        {!project.demo&&!project.repo&&!project.caseHref&&<a className="liquid-case-primary" href="#project-details">{locale==='pt'?'Sobre o projeto':'About the project'}<span aria-hidden="true"> ↓</span></a>}
+       </div>
+      </div>
+      <div className="liquid-case-media"><ProjectTrailer key={project.id} id={project.id} name={project.name} kind={project.trailerKind} locale={locale}/></div>
+     </div>
+     <div className="liquid-detail-grid" id="project-details">
+      <article className="liquid-case-card liquid-case-evidence"><div className="liquid-case-card-icon" aria-hidden="true">↳</div><h2>{labels.evidence}</h2><p>{copy.evidence}</p></article>
+      <article className="liquid-case-card liquid-case-limit"><div className="liquid-case-card-icon" aria-hidden="true">◇</div><h2>{labels.limit}</h2><p>{copy.limitation}</p></article>
+     </div>
+     <nav className="liquid-case-neighbors" aria-label={locale==='pt'?'Navegação entre projetos':'Project navigation'}>
+      {selectedIndex>0&&<Link className="liquid-case-neighbor" data-direction="previous" href={localized("/work/"+projects[selectedIndex-1].id+"/")}><img src={'/filmes/'+projects[selectedIndex-1].id+'-liquid.webp'} alt="" width="96" height="96" loading="lazy"/><span><small>{locale==='pt'?'Projeto anterior':'Previous project'}</small><strong>{projects[selectedIndex-1].name}</strong></span><b aria-hidden="true">←</b></Link>}
+      {selectedIndex<projects.length-1&&<Link className="liquid-case-neighbor" data-direction="next" href={localized("/work/"+projects[selectedIndex+1].id+"/")}><img src={'/filmes/'+projects[selectedIndex+1].id+'-liquid.webp'} alt="" width="96" height="96" loading="lazy"/><span><small>{locale==='pt'?'Próximo projeto':'Next project'}</small><strong>{projects[selectedIndex+1].name}</strong></span><b aria-hidden="true">↗</b></Link>}
+     </nav>
+    </div>
+   </section>}
    {view==='about'&&<section id="sobre" className="liquid-about"><div className="liquid-kicker">GM / BLOHSH</div><h2>{labels.aboutTitle}</h2><p>{labels.aboutBody}</p><Link href={localized("/recrutador/")}>{labels.resume} ↗</Link></section>}
   {view==='contact'&&<section id="contato" className="liquid-footer"><h2>{labels.contactTitle}</h2><p>{labels.contactBody}</p><div><a href="mailto:gustavoromaom178@hotmail.com">E-mail ↗</a><a href={'https://github.com/gustavormartins'}>GitHub ↗</a><a href="https://www.linkedin.com/in/gustavoromaomartins2005/">LinkedIn ↗</a></div><small>BLOHSH / 2026</small></section>}
   </main>}
