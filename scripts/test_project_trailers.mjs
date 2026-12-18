@@ -123,7 +123,7 @@ try {
   await page.goto(origin+'/work/sales/?lang=en');
   await page.locator('.liquid-site[data-hydrated="true"]').waitFor();
   await page.locator('.liquid-film-button').click();
-  await page.getByRole('alert').waitFor({timeout:15000});
+  await page.locator('.liquid-media').getByRole('alert').waitFor({timeout:15000});
   assert(await page.getByRole('button',{name:'Try again: Blohsh Sales'}).isVisible());
   await page.unroute('**/sales-trailer.mp4');
   await page.getByRole('button',{name:'Try again: Blohsh Sales'}).click();
