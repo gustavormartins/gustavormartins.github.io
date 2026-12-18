@@ -158,7 +158,11 @@ await gp.keyboard.press('Escape');await gp.waitForURL(u=>u.pathname==='/');await
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow');
   assert.equal(errors.length,0,errors.join('; '));
   await page.reload();await page.locator('.liquid-site[data-hydrated="true"]').waitFor();assert.equal(await page.locator('html').getAttribute('lang'),'pt-BR');
-  await page.goto(origin+'/?lang=pt#python-lab');await page.waitForURL(u=>u.pathname==='/work/'&&u.searchParams.get('project')==='opslens');await page.locator('.liquid-project-row[aria-pressed=true]').waitFor();assert((await page.locator('.liquid-project-row[aria-pressed=true]').innerText()).includes('OpsLens'));
+  await page.goto(origin+'/?lang=pt#python-lab');await page.waitForURL(u=>u.pathname==='/work/'&&u.searchParams.get('project')==='opslens');
+  // The URL changes before the work view applies the selected project.
+  const selectedLab = page.locator('.liquid-project-row#python-lab[aria-pressed=true]');
+  await selectedLab.waitFor({state:'visible',timeout:10000});
+  assert((await selectedLab.innerText()).includes('OpsLens'));
   for(const route of ['/work/','/about/','/contact/','/work/sales/','/work/opslens/','/work/blast/','/work/salinha/','/work/blohshos/','/work/replica/','/cases/','/recrutador/','/jogar/','/opslens/']){const r=await page.goto(origin+route);assert(r?.ok(),route);assert(await page.locator('main').isVisible(),route);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),route+' overflow');}
   await page.goto(origin+'/recrutador/?lang=en');await page.getByRole('heading',{name:'Experience and education'}).waitFor();assert.equal(await page.locator('html').getAttribute('lang'),'en-US');await page.getByRole('button',{name:'PT-BR'}).click();await page.getByRole('heading',{name:'Experiência e formação'}).waitFor();assert.equal(await page.locator('html').getAttribute('lang'),'pt-BR');assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'recruiter overflow');assert.equal(errors.length,0,errors.join('; '));
   await page.locator('.liquid-recruiter').waitFor();assert.equal(await page.locator('.liquid-cv-row').count(),6);
