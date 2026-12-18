@@ -71,10 +71,22 @@ try {
         return v?.readyState>=2 && v.currentTime>0 && !v.paused;
       },{}, {timeout:20000});
       const meta=await video.evaluate(v=>({width:v.videoWidth,height:v.videoHeight,duration:v.duration,controls:v.controls,muted:v.muted,inline:v.playsInline,loop:v.loop}));
+      assert(await video.evaluate(v=>v.volume>0),'audible volume');
+      if(width===1440){
+        const peak = await video.evaluate(async v=>{
+          const ctx = new AudioContext();
+          try {
+            const buffer = await ctx.decodeAudioData(await (await fetch(v.currentSrc)).arrayBuffer());
+            if(buffer.numberOfChannels!==2 || Math.abs(buffer.duration-v.duration)>.15) return 0;
+            return buffer.getChannelData(0).reduce((m,x)=>Math.max(m,Math.abs(x)),0);
+          } finally { await ctx.close(); }
+        });
+        assert(peak>.01, id+' has non-silent stereo audio');
+      }
       assert.equal(meta.width,1280);
       assert.equal(meta.height,720);
       assert(meta.duration>=12 && meta.duration<=21,id+' duration');
-      assert(meta.controls&&meta.muted&&meta.inline&&!meta.loop,id+' native video');
+      assert(meta.controls&&!meta.muted&&meta.inline&&!meta.loop,id+' native video');
       await page.waitForFunction(code=>{
         const v=document.querySelector('.liquid-media video');
         return [...v.textTracks].some(t=>t.language===code && t.mode==='showing' && t.cues?.length>0);
@@ -111,7 +123,7 @@ try {
   await page.goto(origin+'/work/sales/?lang=en');
   await page.locator('.liquid-site[data-hydrated="true"]').waitFor();
   await page.locator('.liquid-film-button').click();
-  await page.getByRole('alert').waitFor({timeout:15000});
+  await page.locator('.liquid-media').getByRole('alert').waitFor({timeout:15000});
   assert(await page.getByRole('button',{name:'Try again: Blohsh Sales'}).isVisible());
   await page.unroute('**/sales-trailer.mp4');
   await page.getByRole('button',{name:'Try again: Blohsh Sales'}).click();

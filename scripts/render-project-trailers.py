@@ -5,7 +5,9 @@ Run after render-liquid-art.py / prepare-liquid-art.py:
 Dependencies: Python, Pillow, NumPy, ffmpeg/ffprobe, Space Grotesk or DejaVu.
 The existing blast.mp4 and opslens.mp4 recordings are never overwritten.
 """
+from trailer_audio import attach
 import argparse
+import json
 import math
 import os
 import subprocess
@@ -15,7 +17,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
 
-W, H, FPS = 1280, 720, 24
+W, H, FPS = 1280, 720, 60
 INTRO, OUTRO = 2.0, 2.5
 PALETTE = {
     'sales': ('Blohsh Sales', '#39ff14', 'CONCEITO / CONCEPT', 'Data · Automation', 'Commercial intelligence', 'EM DESENVOLVIMENTO / IN DEVELOPMENT'),
@@ -63,8 +65,8 @@ def glass(im,box,r=24,opacity=.09,tint='#ffffff',dark=.38,highlight=False):
 def artwork(artdir,id):
     return Image.open(Path(artdir)/(id+'-liquid.webp')).convert('RGB')
 
-@lru_cache(maxsize=64)
-def studio(artdir,id,step=0,mode='right'):
+@lru_cache(maxsize=12)
+def studio(artdir,id,mode='right'):
     """Slow cinematic camera drift across original ray-traced glass artwork."""
     accent=PALETTE[id][1];a=np.array(rgb(accent),dtype=float)
     yy,xx=np.mgrid[0:H,0:W]
@@ -72,10 +74,9 @@ def studio(artdir,id,step=0,mode='right'):
     base=np.zeros((H,W,3),np.float32)+np.array([6,10,9]);base+=glow[...,None]*a*.055
     im=Image.fromarray(np.uint8(np.clip(base,0,255)),'RGB')
     # Square image merges into dark wide composition through feathered edges.
-    zoom=1+step/210
-    size=int((790 if mode=='right' else 850)*zoom)
+    size=790 if mode=='right' else 850
     source=artwork(artdir,id).resize((size,size),Image.Resampling.LANCZOS)
-    placex=(535 if mode=='right' else (W-size)//2)+int(10*math.sin(step*.11));placey=(H-size)//2+int(9*math.cos(step*.09))
+    placex=(535 if mode=='right' else (W-size)//2);placey=(H-size)//2
     ys,xs=np.mgrid[0:size,0:size]
     nx=(xs-size*.5)/(size*.5);ny=(ys-size*.5)/(size*.5)
     m=np.clip((1.15-np.sqrt((nx*.92)**2+(ny*.94)**2))*2.7,0,1)
@@ -90,7 +91,15 @@ def studio(artdir,id,step=0,mode='right'):
 
 def frame(artdir,id,t,duration,mode='right'):
     name,accent,kind,stack,tag,status=PALETTE[id]
-    im=studio(artdir,id,min(42,int(t*3)),mode).copy()
+    # Evaluate camera position continuously, resampling from the original plate.
+    plate=studio(artdir,id,mode)
+    scale=1/(1+.014*t)
+    cx=930 if mode=='right' else W/2
+    dx=10*math.sin(.33*t)
+    dy=9*math.cos(.27*t)
+    im=plate.transform((W,H),Image.Transform.AFFINE,
+        (scale,0,cx*(1-scale)-dx*scale,0,scale,H/2*(1-scale)-dy*scale),
+        Image.Resampling.BILINEAR,fillcolor='#060a09')
     # Brand and evidence kind are useful context, not decorative fake telemetry.
     glass(im,(48,31,240,76),21,dark=.55)
     glass(im,(W-348,31,W-48,76),21,tint=accent,opacity=.035,dark=.68)
@@ -221,17 +230,20 @@ def render(id,indir,outdir,artdir):
             # Original footage includes its own editorial wrapper; crop to the actual game view.
             middle=12.0;dw,dh=536,576
             read_args=['-ss','0.6','-i',str(source),'-t',str(middle)]
-            vf=f'fps={FPS},crop=600:644:484:39,scale={dw}:{dh}:force_original_aspect_ratio=decrease,pad={dw}:{dh}:(ow-iw)/2:(oh-ih)/2:black'
+            vf=f'crop=600:644:484:39,scale={dw}:{dh}:force_original_aspect_ratio=decrease,pad={dw}:{dh}:(ow-iw)/2:(oh-ih)/2:black'
         else:
             middle=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(source)]).decode())
-            dw,dh=900,589
+            dw,dh=900,590
             read_args=['-i',str(source)]
-            vf=f'fps={FPS},scale={dw}:{dh}:force_original_aspect_ratio=decrease,pad={dw}:{dh}:(ow-iw)/2:(oh-ih)/2:black'
-        decode=subprocess.Popen(['ffmpeg','-v','error',*read_args,'-vf',vf,'-pix_fmt','rgb24','-f','rawvideo','-an','-'],stdout=subprocess.PIPE)
+            vf=f'scale={dw}:{dh}:force_original_aspect_ratio=decrease,pad={dw}:{dh}:(ow-iw)/2:(oh-ih)/2:black'
+        # Interpolate only the captured region. Keep cuts discrete and pad the tail
+        # for the motion estimator's lookahead, then trim to the original duration.
+        vf+=f',pad=iw:ceil(ih/2)*2,tpad=stop_mode=clone:stop_duration=0.5,minterpolate=fps={FPS}:mi_mode=mci:me_mode=bidir:me=epzs:mb_size=16:search_param=16:scd=fdiff:scd_threshold=5,format=rgb24,crop={dw}:{dh}:0:0,trim=duration={middle}'
+        decode=subprocess.Popen(['ffmpeg','-v','error',*read_args,'-filter_threads','1','-vf',vf,'-pix_fmt','rgb24','-f','rawvideo','-an','-'],stdout=subprocess.PIPE)
     else:middle=8.5
     duration=INTRO+middle+OUTRO
     path=outdir/(id+'-trailer.mp4')
-    enc=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-an','-c:v','libx264','-threads','4','-preset','fast','-crf','24','-pix_fmt','yuv420p','-movflags','+faststart',str(path)],stdin=subprocess.PIPE)
+    enc=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-an','-c:v','libx264','-threads','2','-preset','fast','-crf','22','-pix_fmt','yuv420p','-movflags','+faststart',str(path)],stdin=subprocess.PIPE)
     previous=None;last_frame=None;previous_scene=None;transition=None;transition_start=0
     try:
         for n in range(round(duration*FPS)):
@@ -243,7 +255,7 @@ def render(id,indir,outdir,artdir):
                 if real:
                     data=decode.stdout.read(dw*dh*3)
                     if len(data)==dw*dh*3:last_frame=Image.frombytes('RGB',(dw,dh),data)
-                    if last_frame is None:raise RuntimeError('Missing source recording frames')
+                    else:raise RuntimeError('Incomplete interpolated recording')
                     im=footage(artdir,id,local,duration,last_frame)
                 elif id in ('sales','blohshos'):im=concept(artdir,id,local,duration)
                 else:im=code(artdir,id,local,duration)
@@ -254,7 +266,7 @@ def render(id,indir,outdir,artdir):
                 transition=previous;transition_start=t
             if transition is not None:
                 u=ease((t-transition_start)/.25)
-                if u<1:im=Image.blend(transition,im,u)
+                if u<1:im=Image.blend(transition,im,ease((t-transition_start+1/FPS)/.25))
                 else:transition=None
             if n==round(1.25*FPS):im.save(outdir/(id+'-trailer.webp'),'WEBP',quality=86,method=6)
             enc.stdin.write(im.tobytes())
@@ -265,6 +277,15 @@ def render(id,indir,outdir,artdir):
             decode.stdout.close()
             decode.wait()
     if enc.wait()!=0:raise RuntimeError('ffmpeg encoding failed')
+    attach(path,id)
+    streams=json.loads(subprocess.check_output([
+        'ffprobe','-v','error','-show_streams','-of','json',str(path)
+    ]))['streams']
+    video,audio=streams
+    if (video['avg_frame_rate']!=f'{FPS}/1' or video['r_frame_rate']!=f'{FPS}/1'
+        or int(video['nb_frames'])!=round(duration*FPS)
+        or abs(float(audio['duration'])-float(video['duration']))>1/FPS):
+        raise RuntimeError(f'{id}: unexpected frame cadence or audio duration')
     print(id,round(duration,2),path.stat().st_size,flush=True)
 
 if __name__=='__main__':

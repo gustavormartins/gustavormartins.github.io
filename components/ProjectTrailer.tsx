@@ -1,5 +1,6 @@
 'use client';
 
+import { flushSync } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 
 export type TrailerKind = 'recording' | 'source' | 'concept';
@@ -49,7 +50,17 @@ export function ProjectTrailer({ id, name, kind, locale }: {
 
   function play() {
     setFailed(false);
-    setStarted(true);
+    // Mount and request playback inside the original user gesture (including Safari).
+    flushSync(() => setStarted(true));
+    const video = ref.current;
+    if (!video) return;
+    void video.play().catch(error => {
+      if (ref.current !== video || error.name === 'AbortError') return;
+      // If a browser blocks sound, leave its native play button accessible.
+      if (error.name === 'NotAllowedError') return;
+      setStarted(false);
+      setFailed(true);
+    });
   }
 
   return <div className="liquid-media" data-trailer={id} data-trailer-kind={kind}>
@@ -57,8 +68,6 @@ export function ProjectTrailer({ id, name, kind, locale }: {
     {started ? <video
       ref={ref}
       controls
-      autoPlay
-      muted
       playsInline
       preload="metadata"
       poster={base + '.webp'}
